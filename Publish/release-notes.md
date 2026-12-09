@@ -2,7 +2,7 @@
 
 - **Windows:** download Pratice-Code-Setup.exe, install it and open Pratice Code. Python and the fixed WebView2 runtime are bundled.
 - **Offline website:** extract Pratice-Code-Offline.zip and run Install and Start.cmd on Windows or python3 install.py on macOS/Linux. The portable website requires Python 3.10+.
-- **Live website:** https://laxtline.github.io/Pratice-Code/
+- **Live website:** https://laxtline.github.io/Dev_Sphere/
 
 ## Library update
 

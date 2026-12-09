@@ -6,7 +6,7 @@ One offline website for learning, coding, practice, assessments and your complet
 
 **Live website:** [Open Pratice Code](https://laxtline.github.io/Dev_Sphere/). Python, JavaScript, SQL, web previews, lessons, exams and the study library run in your browser. Progress, notes and code stay in that browser; use **Progress → Back up all progress** to move them to another device. C/C++ and Java require the offline app and an installed compiler/JDK.
 
-**Windows installer (v1.4.0):** [Download Pratice-Code-Setup.exe](https://github.com/laxtline/Dev_Sphere/releases/download/v1.4.0/Pratice-Code-Setup.exe). [All downloads and checksums](https://github.com/laxtline/Dev_Sphere/releases/latest).
+**Windows installer (v1.4.1):** [Download Pratice-Code-Setup.exe](https://github.com/laxtline/Dev_Sphere/releases/download/v1.4.1/Pratice-Code-Setup.exe). [All downloads and checksums](https://github.com/laxtline/Dev_Sphere/releases/latest).
 
 **Windows desktop app:** download **Pratice-Code-Setup.exe** from [Releases](https://github.com/laxtline/Dev_Sphere/releases). Run it, choose an install folder, then open the **Pratice Code** shortcut. It opens in its own application window, including coding, courses, exams, books and Level wise. The installer bundles Python, the Microsoft WebView2 fixed rendering runtime and the complete study collection; no separate Python, browser, Node.js or runtime download is needed. The installed app works without internet. The Windows portable build opens through **Pratice Code.exe** in the same way.
 

@@ -4,9 +4,9 @@ Pratice Code is an offline coding and study workspace. Use the Windows desktop a
 
 ## Downloads
 
-- [Published Windows installer (v1.4.0)](https://github.com/laxtline/Dev_Sphere/releases/download/v1.4.0/Pratice-Code-Setup.exe)
+- [Windows installer (v1.4.1)](https://github.com/laxtline/Dev_Sphere/releases/download/v1.4.1/Pratice-Code-Setup.exe)
 - [Offline website ZIP](https://laxtline.github.io/Dev_Sphere/downloads/Pratice-Code-Offline.zip)
-- [Release notes and SHA-256 checksums](https://github.com/laxtline/Dev_Sphere/releases/tag/v1.4.0)
+- [Release notes and SHA-256 checksums](https://github.com/laxtline/Dev_Sphere/releases/tag/v1.4.1)
 - [Live study website](https://laxtline.github.io/Dev_Sphere/)
 - [GitHub Packages](https://github.com/users/laxtline/packages?repo_name=Dev_Sphere)
 
@@ -27,7 +27,7 @@ Run `OPEN_WEBSITE.cmd` from a source checkout to launch the local website. The W
 
 ## GitHub Packages
 
-The Maven package `com.github.laxtline:dev-spher-windows:1.4.0` with type `exe` contains the Windows installer. Maven downloads from GitHub Packages require authentication.
+The Maven package `com.github.laxtline:dev-spher-windows:1.4.1` with type `exe` contains the Windows installer. Maven downloads from GitHub Packages require authentication.
 
 ## Saved work and sources
 
