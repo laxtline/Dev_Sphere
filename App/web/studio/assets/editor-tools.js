@@ -49,8 +49,16 @@ const EditorTools = {
   },
   upgrade(f) {
     if(f.rich)return;
+    const focused=document.activeElement===f.area;
+    const {selectionStart,selectionEnd,selectionDirection,scrollTop,scrollLeft}=f.area;
     const model=this.richModel(f.model);f.model.listeners.delete(f.update);f.container.innerHTML='';
     f.rich=monaco.editor.create(f.container,{...f.options,model,value:undefined,language:undefined});
+    const start=model.getPositionAt(selectionStart),end=model.getPositionAt(selectionEnd);
+    const anchor=selectionDirection==='backward'?end:start;
+    const cursor=selectionDirection==='backward'?start:end;
+    f.rich.setSelection(new monaco.Selection(anchor.lineNumber,anchor.column,cursor.lineNumber,cursor.column));
+    f.rich.setScrollPosition({scrollTop,scrollLeft});
+    if(focused)f.rich.focus();
     f.rich.onDidChangeModelContent(()=>f.listeners.forEach(fn=>fn()));
     f.commands.forEach(([key,fn])=>f.rich.addCommand(key,fn));
     const problem=f.container.id==='monaco-container';
@@ -66,7 +74,7 @@ const EditorTools = {
     let tries=0;
     const tryLoad=()=>{
       if(typeof require==='undefined'){if(tries++<100)setTimeout(tryLoad,150);return;}
-      require.config({paths:{vs:window.CODELAB_MONACO_BASE||(typeof RuntimeAssets!=='undefined'?RuntimeAssets.base('monaco')+'vs':'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs')}});
+      require.config({paths:{vs:window.CODELAB_MONACO_BASE||(typeof RuntimeAssets!=='undefined'?RuntimeAssets.base('monaco')+'vs':new URL('vendor/runtimes/monaco/vs',document.baseURI).href)}});
       require(['vs/editor/editor.main'],()=>{this.richReady=true;registerSnippets();this.editors.forEach(f=>this.upgrade(f));},()=>{});
     };
     tryLoad();

@@ -1,0 +1,18 @@
+{
+  "version": "1.4.1",
+  "installer": "Pratice-Code-Setup.exe",
+  "archive": "App\\build\\release-1.4.1\\Pratice-Code-Windows-Portable.zip",
+  "files": 45527,
+  "verified": true,
+  "installerMiB": 769.63,
+  "sha256": "1187d1072989a48d0335000dc329677c6cfd35b63c8253cbfba1fbb5288648ac",
+  "runtime": "Python 3.14.10 x64",
+  "desktopRuntime": "156.0.4314.56",
+  "bundledToolchains": [
+    "Zig 0.15.2 (C/C++/Zig)",
+    "Temurin JDK 21.0.13.1+2"
+  ],
+  "standaloneWindow": true,
+  "private_files_in_installer": 0,
+  "questions": 11184
+}

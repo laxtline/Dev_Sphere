@@ -9,6 +9,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import secrets
 import shutil
 import signal
@@ -25,11 +26,23 @@ PROGRESS_KEYS = {'cl_'+s for s in ('settings','custom_questions','solved','attem
 def allowed_key(key):
     return isinstance(key, str) and (key in PROGRESS_KEYS or key.startswith(RAW_PREFIXES))
 
-def compiler_paths():
+LOCAL_INTERPRETERS = {
+    'php': ('php', 'php'), 'ruby': ('ruby', 'rb'), 'bash': ('bash', 'sh'),
+    'perl': ('perl', 'pl'), 'lua': ('lua', 'lua'), 'r': ('Rscript', 'r'),
+    'julia': ('julia', 'jl'), 'elixir': ('elixir', 'exs'), 'groovy': ('groovy', 'groovy'),
+    'scala': ('scala', 'scala'), 'ocaml': ('ocaml', 'ml'), 'lisp': ('sbcl', 'lisp'),
+}
+LOCAL_COMPILERS = {
+    'rust': ('rustc', 'rs'), 'swift': ('swiftc', 'swift'), 'haskell': ('ghc', 'hs'),
+    'd': ('dmd', 'd'), 'pascal': ('fpc', 'pas'), 'crystal': ('crystal', 'cr'), 'nim': ('nim', 'nim'),
+}
+
+
+def compiler_paths(runtime_root):
     def find(names, patterns=()):
         for name in names:
             found = shutil.which(name)
-            if found:
+            if found and 'windowsapps' not in Path(found).as_posix().lower():
                 return found
         for pattern in patterns:
             for name in sorted(glob.glob(pattern), reverse=True):
@@ -40,11 +53,76 @@ def compiler_paths():
     cc = find(['gcc','clang'], [r'C:\msys64\ucrt64\bin\gcc.exe',r'C:\msys64\mingw64\bin\gcc.exe',r'C:\MinGW\bin\gcc.exe',roots[0]+r'\LLVM\bin\clang.exe'])
     cpp = find(['g++','clang++'], [r'C:\msys64\ucrt64\bin\g++.exe',r'C:\msys64\mingw64\bin\g++.exe',r'C:\MinGW\bin\g++.exe',roots[0]+r'\LLVM\bin\clang++.exe'])
     jdk = os.environ.get('JAVA_HOME','')
-    javac = find(['javac'], [jdk+r'\bin\javac.exe',roots[0]+r'\Java\*\bin\javac.exe',roots[0]+r'\Eclipse Adoptium\*\bin\javac.exe',roots[0]+r'\Microsoft\jdk*\bin\javac.exe',roots[0]+r'\Android\Android Studio\jbr\bin\javac.exe'])
+    bundled_javac = runtime_root/'jdk'/'bin'/'javac.exe'
+    javac = str(bundled_javac) if bundled_javac.is_file() else find(['javac'], [jdk+r'\bin\javac.exe',roots[0]+r'\Java\*\bin\javac.exe',roots[0]+r'\Eclipse Adoptium\*\bin\javac.exe',roots[0]+r'\Microsoft\jdk*\bin\javac.exe',roots[0]+r'\Android\Android Studio\jbr\bin\javac.exe'])
     java = (str(Path(javac).with_name('java.exe' if os.name=='nt' else 'java')) if javac else None)
     if java and not Path(java).is_file():
         java = shutil.which('java')
-    return {k:v for k,v in {'c':cc,'cpp':cpp,'javac':javac,'java':java}.items() if v}
+    tools = {lang:find([command]) for lang,(command,_) in {**LOCAL_INTERPRETERS,**LOCAL_COMPILERS}.items()}
+    tools['bash'] = tools['bash'] or find([], [str(Path(roots[0])/'Git'/'bin'/'bash.exe')])
+    tools['go'] = find(['go'])
+    tools['csharp'] = find([], [str(Path(os.environ.get('WINDIR',r'C:\Windows'))/'Microsoft.NET'/'Framework64'/'v4.0.30319'/'csc.exe')])
+    zig = runtime_root/'zig'/'zig.exe'
+    tools['zig'] = str(zig) if zig.is_file() else find(['zig'])
+    tools.update(c=cc or tools['zig'],cpp=cpp or tools['zig'],javac=javac,java=java)
+    return {lang:tool for lang,tool in tools.items() if tool}
+
+
+def workspace_path(root, filename):
+    if not isinstance(filename,str):
+        raise ValueError('Workspace paths must be text.')
+    parts=filename.replace('\\','/').split('/')
+    if any(part in ('', '.', '..') or any(ch in part for ch in ':\x00') for part in parts):
+        raise ValueError('Use relative workspace file paths.')
+    return root.joinpath(*parts)
+
+
+def native_commands(compilers, lang, root, source, related, code):
+    tool=compilers['javac' if lang=='java' else lang]
+    executable=root/('program.exe' if os.name=='nt' else 'program')
+    if lang=='java':
+        entry=re.search(r'\bpublic\s+(?:(?:final|abstract)\s+)*class\s+(\w+)',code) or re.search(r'\bclass\s+(\w+)',code)
+        name=entry[1] if entry else source.stem
+        package=re.search(r'^\s*package\s+([\w.]+)\s*;',code,re.M)
+        if source.name!=name+'.java':
+            renamed=source.with_name(name+'.java')
+            if renamed in related:
+                raise ValueError('The Java workspace contains more than one file for the entry class.')
+            source.rename(renamed)
+            source=renamed
+        classes=root/'classes'
+        classes.mkdir()
+        build=[tool,'-encoding','UTF-8','-d',str(classes),str(source),*(str(file) for file in related if file.suffix.lower()=='.java')]
+        run=[compilers['java'],'-Xmx256m','-cp',str(classes),(package[1]+'.' if package else '')+name]
+    elif lang in ('c','cpp'):
+        driver=['cc' if lang=='c' else 'c++'] if Path(tool).stem.lower()=='zig' else []
+        extensions={'.c'} if lang=='c' else {'.c','.cc','.cpp','.cxx'}
+        build=[tool,*driver,'-std=c17' if lang=='c' else '-std=c++17','-O0',str(source),
+               *(str(file) for file in related if file.suffix.lower() in extensions),'-o',str(executable)]
+        run=[str(executable)]
+    elif lang=='csharp':
+        build=[tool,'/nologo','/out:'+str(executable),str(source),*(str(file) for file in related if file.suffix.lower()=='.cs')]
+        run=[str(executable)]
+    elif lang=='go':
+        build=[tool,'build','-o',str(executable),str(source),*(str(file) for file in related if file.suffix=='.go' and file.parent==source.parent)]
+        run=[str(executable)]
+    elif lang=='zig':
+        build=[tool,'build-exe',str(source),'-femit-bin='+str(executable)]
+        run=[str(executable)]
+    elif lang in LOCAL_INTERPRETERS:
+        build=None
+        run=[tool,*(['--script'] if lang=='lisp' else []),str(source)]
+    else:
+        arguments={
+            'd':['-of='+str(executable)], 'pascal':['-o'+str(executable)], 'nim':['c','--out:'+str(executable)],
+            'crystal':['build','-o',str(executable)],
+        }.get(lang,['-o',str(executable)])
+        build=[tool,*arguments,str(source)]
+        run=[str(executable)]
+    wrappers={'.bat','.cmd'}
+    if os.name=='nt' and Path(tool).suffix.lower() in wrappers:
+        raise ValueError('This runtime needs a directly executable local compiler or interpreter.')
+    return build,run,tool
 
 def stop_tree(process):
     if process.poll() is not None:
@@ -80,7 +158,14 @@ def bounded_run(command, cwd, stdin='', timeout=5, env=None):
     feeder=threading.Thread(target=feed,daemon=True);feeder.start()
     timed_out=False
     try:process.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:timed_out=True;stop_tree(process);process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        timed_out=True
+        stop_tree(process)
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=5)
     for reader in readers:reader.join(timeout=2)
     result={key:value.decode('utf-8',errors='replace') for key,value in output.items()}
     result.update(exitCode=process.returncode,status='timeout' if timed_out else 'output-limit' if overflow.is_set() else 'ok' if process.returncode==0 else 'runtime-error')
@@ -89,18 +174,18 @@ def bounded_run(command, cwd, stdin='', timeout=5, env=None):
 class LocalTools:
     def __init__(self, root, enabled=True):
         self.root=Path(root).resolve();self.enabled=enabled;self.token=secrets.token_urlsafe(32)
-        self.compilers=compiler_paths();self.lock=threading.Lock();self.running=threading.BoundedSemaphore(1)
+        self.compilers=compiler_paths(self.root.parent/'native-runtimes');self.lock=threading.Lock();self.running=threading.BoundedSemaphore(1)
         self.folder=self.root/'.codelab-data';self.path=self.folder/'progress.json'
 
     def capabilities(self):
-        languages=[lang for lang in ['c','cpp'] if self.compilers.get(lang)]
+        languages=[lang for lang in self.compilers if lang not in ('java','javac') and Path(self.compilers[lang]).suffix.lower() not in ('.bat','.cmd')]
         if self.compilers.get('javac') and self.compilers.get('java'):languages.append('java')
         return {'app':'CodeLab','localTools':self.enabled,'languages':languages if self.enabled else [],'folderBackup':True,'backupFile':'studio-private/.codelab-data/progress.json','token':self.token}
 
     def compile(self, data):
         if not self.enabled:raise ValueError('Local execution is disabled on this launcher.')
         lang=data.get('language');code=data.get('code');stdin=data.get('stdin','')
-        if lang not in self.capabilities()['languages']:raise ValueError('Compiler not installed. Install a C/C++ compiler or a Java JDK, then restart the launcher.')
+        if lang not in self.capabilities()['languages']:raise ValueError('Local runtime unavailable. Set up a matching compiler or interpreter and restart the launcher.')
         if not isinstance(code,str) or not isinstance(stdin,str) or len(code.encode())>512*1024 or len(stdin.encode())>512*1024:raise ValueError('Code and input must each be text of at most 512 KiB.')
         timeout=data.get('timeout',5)
         if isinstance(timeout,bool) or not isinstance(timeout,(int,float)) or not 0.1<=timeout<=15:raise ValueError('Timeout must be from 0.1 to 15 seconds.')
@@ -108,21 +193,35 @@ class LocalTools:
         try:
             with tempfile.TemporaryDirectory(prefix='codelab-run-') as directory:
                 root=Path(directory);started=time.monotonic()
-                if lang=='java':
-                    source=root/'Main.java';source.write_text(code,encoding='utf-8')
-                    compile_cmd=[self.compilers['javac'],'-encoding','UTF-8',str(source)]
-                    run_cmd=[self.compilers['java'],'-Xmx256m','-cp',str(root),'Main']
-                else:
-                    source=root/('main.c' if lang=='c' else 'main.cpp');source.write_text(code,encoding='utf-8')
-                    executable=root/('program.exe' if os.name=='nt' else 'program')
-                    compile_cmd=[self.compilers[lang],'-std=c17' if lang=='c' else '-std=c++17','-O0',str(source),'-o',str(executable)]
-                    run_cmd=[str(executable)]
+                extensions={**{k:ext for k,(_,ext) in {**LOCAL_INTERPRETERS,**LOCAL_COMPILERS}.items()},
+                            'c':'c','cpp':'cpp','java':'java','csharp':'cs','go':'go','zig':'zig'}
+                source=workspace_path(root,data.get('filename') or 'Main.'+extensions[lang])
+                files=data.get('files',[])
+                if not isinstance(files,list) or len(files)>250:
+                    raise ValueError('Expected at most 250 workspace files.')
+                related=[]
+                for item in files:
+                    if not isinstance(item,dict) or not isinstance(item.get('code'),str):
+                        raise ValueError('Expected workspace file contents as text.')
+                    target=workspace_path(root,item.get('path'))
+                    if target not in related and target!=source:
+                        target.parent.mkdir(parents=True,exist_ok=True)
+                        target.write_text(item['code'],encoding='utf-8')
+                        related.append(target)
+                source.parent.mkdir(parents=True,exist_ok=True)
+                source.write_text(code,encoding='utf-8')
+                compile_cmd,run_cmd,compiler=native_commands(self.compilers,lang,root,source,related,code)
                 environment=dict(os.environ)
-                compiler=self.compilers['javac' if lang=='java' else lang]
                 environment['PATH']=str(Path(compiler).parent)+os.pathsep+environment.get('PATH','')
-                build=bounded_run(compile_cmd,directory,timeout=30,env=environment)
-                if build['status']!='ok':build['status']='compile-error';return build
-                result=bounded_run(run_cmd,directory,stdin,timeout,env=environment);result['time']=(time.monotonic()-started)*1000
+                environment.update(GOPROXY='off',GOSUMDB='off',GOTOOLCHAIN='local')
+                if compile_cmd:
+                    cold_zig=Path(compiler).stem.lower()=='zig'
+                    build=bounded_run(compile_cmd,str(source.parent),timeout=180 if cold_zig else 60,env=environment)
+                    if build['status']!='ok':
+                        if build['status']=='timeout':build['stderr']+='\nLocal compilation timed out. Try again after the toolchain finishes preparing its cache.'
+                        build['status']='compile-error'
+                        return build
+                result=bounded_run(run_cmd,str(source.parent),stdin,timeout,env=environment);result['time']=(time.monotonic()-started)*1000
                 if result['status']=='timeout':result['stderr']+='\nTime limit exceeded.'
                 if result['status']=='output-limit':result['stderr']+='\nOutput limit exceeded (128 KiB).'
                 return result

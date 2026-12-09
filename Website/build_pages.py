@@ -1,6 +1,7 @@
 """Build a public, subpath-safe GitHub Pages edition from the offline application."""
 import argparse, hashlib, json, re, shutil
 from pathlib import Path
+from package_offline import package
 
 ROOT=Path(__file__).resolve().parent
 
@@ -40,6 +41,7 @@ def build(root, output):
     if isinstance(report.get('additionalImports'),dict): report['additionalImports']={Path(k.replace('\\','/')).name:v for k,v in report['additionalImports'].items()}
     (output/'data/catalog.json').write_text(json.dumps(catalog,ensure_ascii=False,separators=(',',':')),encoding='utf-8')
     (output/'.nojekyll').touch()
+    package(output/'downloads/Pratice-Code-Offline.zip', root=root, portable=True)
     revision=hashlib.sha256((output/'index.html').read_bytes()+(output/'unified.js').read_bytes()+(output/'browser-api.js').read_bytes()).hexdigest()[:16]
     sw=(root/'pages-sw.js').read_text(encoding='utf-8').replace('__REVISION__',revision)
     (output/'sw.js').write_text(sw,encoding='utf-8')

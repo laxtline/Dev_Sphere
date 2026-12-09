@@ -14,15 +14,21 @@ function run(data,timeout=3000){return new Promise((resolve,reject)=>{
  const timer=setTimeout(()=>{worker.terminate();reject(Error('timeout'));},timeout);
  worker.on('message',m=>{if(m.type==='done'){clearTimeout(timer);worker.terminate();resolve(m);}});worker.on('error',reject);worker.postMessage(data);
 });}
+test('workspace search returns file paths and source locations without changing drafts',()=>{
+ const context={window:{addEventListener(){}}};
+ const source=fs.readFileSync(path.join(__dirname,'web/editor-workspace.js'),'utf8');
+ vm.runInNewContext(source+';globalThis.search=findWorkspaceEntries;',context);
+ const files=[{path:'src/main.py',code:'# title\r\n  print("value")'},{path:'tests/test_main.py',code:'assert True'}];
+ assert.deepEqual(Array.from(context.search(files,'src main','files'),row=>row.file.path),['src/main.py']);
+ assert.deepEqual(Array.from(context.search(files,'PRINT','text'),row=>[row.file.path,row.line,row.column]),[['src/main.py',2,3]]);
+ assert.equal(context.search(files,'','text').length,0);
+ assert.equal(files[0].code,'# title\r\n  print("value")');
+});
 test('source file extensions select the correct execution engine',()=>{
  const {lab:l}=lab();for(const [p,lang] of Object.entries({'app.js':'javascript','app.ts':'typescript','query.sql':'sql','main.py':'python','main.cpp':'cpp','Main.java':'java','index.html':'html','style.css':'html','app.cs':'csharp','query.mongo':'mongodb'}))assert.equal(l.detect(p),lang,p);
 });
 test('opening HTML selects web mode and preserves the imported file text',()=>{
  const {context,lab:l}=lab();const select={value:'typescript'};let text;context.document={getElementById:()=>select};context.Playground={changeLang(){},webTab(){},instance:{setValue:v=>text=v},save(){},renderPreview(){}};l.capture=()=>{};l.persist=()=>{};l.render=()=>{};l.files=[{path:'index.html',code:'<h1>Keep this file</h1>'}];l.open('index.html');assert.equal(select.value,'html');assert.equal(text,'<h1>Keep this file</h1>');
-});
-test('compiler discovery distinguishes C, C++ and Java and chooses stable versions',()=>{
- const {lab:l}=lab();const rows=[{name:'gcc-head-c',language:'C'},{name:'gcc-13-c',language:'C'},{name:'gcc-13',language:'C++'},{name:'openjdk-jdk-21',language:'Java'}];
- assert.equal(l.chooseCompiler('c',rows).name,'gcc-13-c');assert.equal(l.chooseCompiler('cpp',rows).name,'gcc-13');assert.equal(l.chooseCompiler('java',rows).name,'openjdk-jdk-21');
 });
 test('JavaScript prints values, objects, undefined and asynchronous output',async()=>{
  const r=await run({language:'javascript',code:'console.log(undefined, 12n); const o={};o.self=o;console.log(o);setTimeout(()=>console.log("later"),20);await Promise.resolve();console.log("now");',stdin:'',filename:'main.js'});
@@ -56,9 +62,19 @@ test('SQL loads before reset and executes the complete script',async()=>{
  const r=await l.execute('sql',"CREATE TABLE t(v TEXT);INSERT INTO t VALUES('a;b');SELECT v FROM t;");assert.deepEqual(calls,['load','reset']);assert.equal(r.exitCode,0,r.stderr);assert.equal(JSON.parse(r.stdout)[0].values[0][0],'a;b');
  const bad=await l.execute('sql','SELECT * FROM missing;');assert.equal(bad.exitCode,1);assert.match(bad.stderr,/missing/);
 });
-test('offline native language errors state the runtime requirement',async()=>{const {context,lab:l}=lab();context.navigator.onLine=false;await assert.rejects(l.remote('java','', ''),/internet connection or a matching local compiler/);});
-test('Java public class keeps its filename and receives a compatible entry wrapper',async()=>{
- const {context,lab:l}=lab();let sent;l.compilerPromise=Promise.resolve([{name:'jdk',language:'Java'}]);context.fetch=async(u,options)=>{sent=JSON.parse(options.body);return {ok:true,json:async()=>({status:'0',program_output:'hello'})};};await l.remote('java','public class Hello { public static void main(String[] a){} }','');assert.match(sent.code,/Hello.main/);assert.equal(sent.codes[0].file,'Hello.java');assert.match(sent.codes[0].code,/public class Hello/);
+test('missing native runtime does not send code to the network',async()=>{
+ const {context,lab:l}=lab();context.navigator.onLine=true;
+ context.LocalBridge={load:async()=>({languages:[]}),request:()=>assert.fail('Unexpected compiler request')};
+ context.fetch=()=>assert.fail('Unexpected network request');
+ await assert.rejects(l.execute('java','class Hello {}',''),/matching local runtime/);
+});
+test('native executions send source filenames and related files through the local bridge',async()=>{
+ const {context,lab:l}=lab();let sent;
+ context.SETTINGS={timeout:5};
+ context.LocalBridge={load:async()=>({languages:['java']}),request:async(path,payload)=>{assert.equal(path,'run');sent=payload;return {status:'ok',stdout:'hello'};}};
+ const files=[{path:'folder/Helper.java',code:'class Helper {}'}];
+ const result=await l.execute('java','public class Hello {}','','folder/Hello.java',files);
+ assert.equal(result.stdout,'hello');assert.equal(sent.filename,'folder/Hello.java');assert.equal(sent.files,files);
 });
 test('Python workspace imports another file using the actual Python interpreter',()=>{
  const {lab:l}=lab();const program=l.pythonProgram('from helper import value\nprint(value+2)','src/main.py',[{path:'src/helper.py',code:'value=40'}]);const {spawnSync}=require('node:child_process');const r=spawnSync('python',['-c',program],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);assert.equal(r.stdout.trim(),'42');

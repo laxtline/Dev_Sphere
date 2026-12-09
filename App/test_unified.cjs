@@ -33,6 +33,53 @@ test('browser function worker checks solutions without Node or a cloud compiler 
  self.onmessage({data:{function:'solve',code:'function solve(){return {0:1,1:2}}',mode:'submit',tests:[{args:[],expected:[1,2]}]}});assert.equal(result.accepted,false);
  self.onmessage({data:{function:'solve',code:'function solve(){throw new Error("example")}',mode:'custom',tests:[{args:[]}]}});assert.equal(result.verdict,'Runtime error');
 });
+test('question practice uses samples, custom arguments, and the full suite as distinct actions',async()=>{
+ const {u,context}=subject();
+ const elements=new Map(['unified-args','unified-function','unified-input-error','unified-output','unified-result-status','unified-run','unified-submit'].map(id=>[id,{isConnected:true,dataset:{},replaceChildren(){},setAttribute(){},removeAttribute(){},focus(){}}]));
+ context.document.getElementById=id=>elements.get(id);
+ context.Learning.record=()=>{};
+ const requests=[],panels=[];
+ u.root={querySelector:()=>null};
+ u.showPracticePanel=panel=>panels.push(panel);
+ u.editor={getValue:()=> 'def sum_pair(a,b): return a+b'};
+ u.current={id:'sample-question',topics:['Math']};
+ u.language='python';
+ u.detail={practice:{function:'sum_pair',params:['a','b'],tests:[{args:[1,2],expected:3},{args:[3,4],expected:7},{args:[5,6],expected:11}]}};
+ u.api=async(path,request)=>{
+   assert.equal(path,'run');
+   requests.push(request);
+   return {verdict:'Tests passed',accepted:request.mode==='submit',cases:[]};
+ };
+ const markup=u.practicePanel(u.detail);
+ assert.match(markup,/Sample 1/);
+ assert.match(markup,/Sample 2/);
+ assert.doesNotMatch(markup,/Sample 3/);
+ u.practiceInput='samples';
+ await u.run();
+ assert.equal(requests[0].mode,'run');
+ assert.equal(u.state(u.current).history,undefined);
+ u.practiceInput='custom';
+ elements.get('unified-args').value='{}';
+ await u.run();
+ assert.equal(requests.length,1);
+ assert.equal(panels.at(-1),'input');
+ elements.get('unified-args').value='[3,5]';
+ elements.get('unified-function').value='sum_pair';
+ u.savePracticeInput();
+ assert.match(u.practicePanel(u.detail),/\[3,5\]/);
+ await u.run();
+ assert.deepEqual(requests[1].custom,[3,5]);
+ assert.equal(requests[1].mode,'custom');
+ assert.equal(u.state(u.current).history,undefined);
+ await u.run('submit');
+ assert.equal(requests[2].mode,'submit');
+ assert.equal(u.state(u.current).status,'solved');
+ assert.equal(u.state(u.current).history.length,1);
+ const results=u.practiceResult({cases:[{args:[1,2],actual:3,expected:3,passed:true},{args:[3,5],actual:7,expected:8,passed:false}]});
+ assert.match(results,/Show only failed cases/);
+ assert.match(results,/data-case-outcome="false" open/);
+ assert.match(results,/selectResultCase\(1\)/);
+});
 test('PDF levels retain one shared question identity, apply topic and difficulty priorities, and exclude unrelated subjects',()=>{
  const {context}=subject();const make=(id,difficulty,topics,title=id)=>({id,difficulty,topics,title,companies:{},kind:'reference'});
  const rows=[make('two-sum','Easy',['Array','Hash Table'],'Two Sum'),make('islands','Medium',['Array','Graph','Depth-First Search']),make('word-break','Medium',['Dynamic Programming','String']),make('trie','Hard',['Trie']),make('sql','Easy',['Database']),make('factorial','Easy',['Math'],'Factorial'),make('cache','Medium',['Design'],'LRU Cache')];
@@ -57,6 +104,32 @@ test('all difficulty levels include theory, source links, files and unknown lega
  u.setState('pack-pdf-q244',{status:'solved',star:true});u.filters.status='solved';assert.equal(u.filtered().length,1);
  u.scope='all';assert.equal(u.filtered()[0].id,'pack-pdf-q244');assert.equal(u.state(u.items[0]).star,true);
  u.filters={q:'',difficulty:'',company:'',status:'',kind:''};u.scope='levels-all';u.levelTopic='Database';assert.equal(u.filtered()[0].id,'file-book-page-5');
+});
+
+test('level cards count matching questions across difficulties and the list follows the selected sort',()=>{
+ const {u}=subject();
+ const item=(id,number,title,difficulty,platform)=>({id,number,title,difficulty,kind:'reference',topics:['Arrays'],companies:{},platformSources:[{platform}]});
+ u.items=[
+  item('hard','10','Arrays B','Hard','leetcode'),
+  item('easy','20','Arrays A','Easy','leetcode'),
+  item('easy-first','2','Arrays C','Easy','leetcode'),
+  item('unknown','','Arrays D','','leetcode'),
+  item('other','1','Other','Medium','hackerrank-python'),
+ ];
+ u.scope='levels-all';
+ u.filters={q:'Arrays',difficulty:'Easy',kind:'leetcode',company:'',status:''};
+ const {counts,rows}=u.levelResults();
+ assert.deepEqual(Object.fromEntries(counts),{'':4,Easy:2,Medium:0,Hard:1,Unknown:1});
+ assert.deepEqual(Array.from(rows,p=>p.id),['easy','easy-first']);
+ u.levelSort='number';
+ assert.deepEqual(Array.from(u.levelResults().rows,p=>p.id),['easy-first','easy']);
+ u.levelSort='difficulty';
+ u.filters.difficulty='';
+ assert.deepEqual(Array.from(u.levelResults().rows,p=>p.id),['easy','easy-first','hard','unknown']);
+ u.filters.kind='hackerrank-python';
+ assert.equal(u.levelResults().counts.get('Medium'),1);
+ u.filters.q='Arrays zebra';
+ assert.equal(u.levelResults().counts.get(''),0);
 });
 
 test('merged question aliases retain saved progress, bookmarks, drafts and notes while allowing explicit edits',()=>{

@@ -82,7 +82,7 @@ const ExamHub={
     if(!/^\s*(?:--[^\n]*(?:\n|$)\s*)*(SELECT|WITH)\b/i.test(sql)){el.textContent='Start with SELECT or WITH. Comments beginning with -- are allowed.';return;}
     this.sqlRunning=true;el.textContent='Loading the local SQL engine…';
     try{
-      const runtime=window.CODELAB_STANDALONE?'https://cdn.jsdelivr.net/npm/sql.js@1.14.0/dist/':new URL('vendor/runtimes/sql/',document.baseURI).href;
+      const runtime=RuntimeAssets.base('sql');
       const workerSource=`onmessage=async({data})=>{try{importScripts(data.runtime+'sql-wasm.js');const SQL=await initSqlJs({locateFile:f=>data.runtime+f});postMessage({ready:true});for(const c of data.cases){const db=new SQL.Database();try{db.run(c.setup);db.run('PRAGMA query_only=ON');const stmt=db.prepare(data.sql);try{const columns=stmt.getColumnNames(),rows=[];while(stmt.step()){rows.push(stmt.get());if(rows.length>10000)throw Error('Output exceeds 10000 rows');}postMessage({columns,rows});}finally{stmt.free();}}finally{db.close();}}postMessage({done:true});}catch(e){postMessage({error:e.message});}}`;
       const url=URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'})),worker=this.sqlWorker=new Worker(url);URL.revokeObjectURL(url);
       const results=await new Promise((resolve,reject)=>{

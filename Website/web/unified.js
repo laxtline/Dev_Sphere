@@ -49,7 +49,7 @@ const Unified={
  },
  open(view,arg){Navigation.open({view,arg});},
  highlight(view){
-   const key=({home:'home',practice:'practice',playground:'playground',mycode:'playground',collection:'collection',question:'collection',list:'practice',problem:'practice','exam-questions':'practice',study:'study',theory:'study',assessments:'assessments',exam:'assessments',written:'assessments',contest:'assessments','classic-session':'assessments','coding-session':'assessments',session:'assessments',revision:'progress-all',dashboard:'progress-all','progress-all':'progress-all',resource:'collection'})[view]||'home';
+   const key=({home:'home',practice:'practice',playground:'playground',mycode:'playground',collection:'practice',question:'practice',list:'practice',problem:'practice','exam-questions':'practice',study:'study',theory:'study',assessments:'assessments',exam:'assessments',written:'assessments',contest:'assessments','classic-session':'assessments','coding-session':'assessments',session:'assessments',revision:'progress-all',dashboard:'progress-all','progress-all':'progress-all',resource:'practice'})[view]||'home';
    document.querySelectorAll('[data-unified-nav]').forEach(b=>b.classList.toggle('active',b.dataset.unifiedNav===key));document.title='Pratice Code · Learn, build & practise';
  },
  activate(route){
@@ -70,14 +70,80 @@ const Unified={
  collectionTabs(scope){return `<div class="unified-tabs" aria-label="Library sections">${[['all','Questions & topics'],['levels','Level wise'],['practice','With local tests'],['bookmarks','Saved by you']].map(([id,label])=>`<button class="${id===scope?'active':''}" aria-pressed="${id===scope}" onclick="Unified.open('collection','${id}')">${label}</button>`).join('')}</div>`;},
  importSummary(){const r=this.data.report?.libraryExpansion;if(!r)return '';return `<section class="unified-import-summary" aria-label="Imported study material"><div><strong>${this.count(r.counts.packQuestions)}</strong><span>Python pack questions</span></div><div><strong>${this.count(r.resourcesWithQuestions)}</strong><span>Files & books linked</span></div><div><strong>${this.count(r.counts.sourceLinkQuestions)}</strong><span>Source title / link records</span></div><button class="btn-ghost" onclick="Unified.filters.kind='python-pack';Unified.collection(Unified.scope)">Explore Python pack →</button><button class="btn-ghost" onclick="Unified.filters.kind='files-books';Unified.collection(Unified.scope)">Questions from files →</button></section>`;},
  readingSource(){const p=this.current,d=this.detail;const links=(p.resourceIds||[]).map(id=>{const r=this.data.resources.find(r=>r.id===id);return r?`<button class="btn-ghost" onclick="Unified.open('resource','${id}')">${this.h(r.title)} ↗</button>`:'';}).join('');const seen=new Set(),assets=[d,...(d.variants||[])].filter(v=>v.sourceAsset&&!seen.has(v.sourceAsset)&&seen.add(v.sourceAsset));const pdfs=assets.map(v=>/^assets\/imported\/[a-zA-Z0-9_.-]+\.pdf(?:#page=\d+)?$/.test(v.sourceAsset)?`<a class="btn-ghost" href="${this.h(new URL(v.sourceAsset,document.baseURI).href)}" target="_blank" rel="noopener">Open original PDF${v.sourcePages?' · page '+v.sourcePages.join(', '):''} ↗</a>`:'').join('');if(links||pdfs||p.sourceLabel||p.aliasIds?.length)document.getElementById('unified-statement').insertAdjacentHTML('beforebegin',`<aside class="unified-provenance"><p>${this.h(p.sourceLabel||'Original source material')}${p.aliasIds?.length?' · '+(p.aliasIds.length+1)+' source records grouped here':''}${p.difficultyBasis==='Estimated study difficulty'?' · Difficulty estimated for study':''}</p>${pdfs}${links}</aside>`);},
- sourceOptions(){return [['','All sources'],['python-pack','Python DSA pack · 404'],['files-books','From files & books'],['source-links','Source links'],['existing','Existing collection']].map(([id,label])=>`<option value="${id}" ${id===this.filters.kind?'selected':''}>${label}</option>`).join('');},
+ platformName(platform){return ({leetcode:'LeetCode','hackerrank-python':'HackerRank Python'})[platform]||'';},
+ platformLinks(item){
+   const links=(item.platformSources||[]).filter(source=>this.platformName(source.platform)&&/^https:\/\/(?:leetcode\.com\/problems\/[a-z0-9-]+\/?|www\.hackerrank\.com\/challenges\/[a-z0-9-]+\/problem\/?)$/.test(source.url));
+   if(!links.length)return '';
+   return `<div class="unified-buttons" style="margin:12px 0">${links.map(source=>`<a class="btn-ghost" href="${this.h(source.url)}" target="_blank" rel="noopener noreferrer">${this.h(this.platformName(source.platform))}${source.premium?' · Premium':''} ↗</a>`).join('')}</div>`;
+ },
+ sourceOptions(){return [['','All sources'],['leetcode','LeetCode'],['hackerrank-python','HackerRank Python'],['python-pack','Python DSA pack · 404'],['files-books','From files & books'],['source-links','Source links'],['existing','Existing collection']].map(([id,label])=>`<option value="${id}" ${id===this.filters.kind?'selected':''}>${label}</option>`).join('');},
+ matchesSource(item,source){
+   if(!source)return true;
+   if(source==='existing')return !item.sourceGroup;
+   if(source==='files-books')return !!item.resourceIds?.length;
+   if(this.platformName(source))return item.platformSources?.some(link=>link.platform===source)||false;
+   return item.sourceGroup===source||item.sourceGroups?.includes(source);
+ },
  typeLabel(p){return p.kind==='exercise'?'Judged exercise':p.runnable?'Local practice suite':p.exercises?.length?'Judged exercise available':p.recordType==='source-link'?'Source link · title only':p.recordType==='theory'?'Theory · supplied answer':p.recordType?.endsWith('review')?'Study exercise · from source':p.sourceGroup==='files-books'?'Question · from source':p.sourceGroup==='python-pack'?'PDF question · supplied answer':'Reference & custom input';},
+ difficultyLevels:['Easy','Medium','Hard','Unknown'],
+ levelSort:'difficulty',
+ difficultyBucket(item){
+   return this.difficultyLevels.includes(item.difficulty)?item.difficulty:'Unknown';
+ },
+ orderedLevelRows(rows){
+   const titleOrder=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
+   const number=item=>/^\d+$/.test(String(item.number))?Number(item.number):Number.POSITIVE_INFINITY;
+   return rows.sort((left,right)=>{
+     const byTitle=titleOrder.compare(left.title,right.title)||left.id.localeCompare(right.id);
+     if(this.levelSort==='title')return byTitle;
+     if(this.levelSort==='number')return number(left)-number(right)||byTitle;
+     return this.difficultyLevels.indexOf(this.difficultyBucket(left))-this.difficultyLevels.indexOf(this.difficultyBucket(right))||byTitle;
+   });
+ },
  difficultyCollection(scope='levels'){
-   const requested=scope.replace('levels-',''),selected=['easy','medium','hard','unknown'].includes(requested)?requested:'';
-   if(this.scope==='resources')this.filters.kind='';this.scope='levels-all';this.page=0;this.filters.difficulty=selected?selected[0].toUpperCase()+selected.slice(1):'';this.filters.company='';this.levelTopic='';
-   const topics=[...new Set(this.items.flatMap(p=>p.topics))].sort((a,b)=>a.localeCompare(b));
-   this.root.innerHTML=`<main class="unified-shell">${this.heading('Every question. Your level.','Work through the complete collection by difficulty, including Python packs, theory, files and books.')}${this.collectionTabs('levels')}<section class="unified-difficulty-grid" aria-label="Choose question difficulty">${[['','All levels'],['easy','Easy'],['medium','Medium'],['hard','Hard'],['unknown','Unspecified']].map(([id,label])=>{const rows=this.items.filter(p=>!id||p.difficulty.toLowerCase()===id);return `<button class="unified-level-card ${selected===id?'active':''}" aria-pressed="${selected===id}" onclick="Unified.open('collection','levels-${id||'all'}')"><span class="unified-kicker">${id?'Difficulty':'Complete library'}</span><h2>${label}</h2><div><strong>${this.count(rows.length)}</strong> questions & topics</div></button>`;}).join('')}</section><details class="unified-panel"><summary>Company preparation · your three PDF guides</summary><div class="unified-buttons" style="margin-top:14px">${LevelWise.levels.map(l=>`<button class="btn-ghost" onclick="Unified.open('collection','levels-${l.id}')">${this.h(l.title)} →</button>`).join('')}</div></details><div class="unified-filters"><input type="search" aria-label="Search level questions" placeholder="Search all level questions, topics or source IDs…" value="${this.h(this.filters.q)}" oninput="Unified.filters.q=this.value;Unified.page=0;Unified.results()"><select aria-label="Question source" onchange="Unified.filters.kind=this.value;Unified.page=0;Unified.results()">${this.sourceOptions()}</select><select aria-label="Level topic" onchange="Unified.levelTopic=this.value;Unified.page=0;Unified.results()"><option value="">All topics</option>${topics.map(t=>`<option value="${this.h(t)}">${this.h(t)}</option>`).join('')}</select><select aria-label="Level progress" onchange="Unified.filters.status=this.value;Unified.page=0;Unified.results()"><option value="">All progress</option>${[['todo','Not started'],['attempted','In progress'],['solved','Solved']].map(([id,label])=>`<option value="${id}" ${this.filters.status===id?'selected':''}>${label}</option>`).join('')}</select><button class="btn-ghost" onclick="Unified.filters={q:'',difficulty:'',company:'',status:'',kind:''};Unified.difficultyCollection('levels')">Clear filters</button></div><p class="unified-note">Estimated levels are marked. Source links contain titles only; study exercises are derived from the original material. Progress, notes and saved questions are shared with Questions & topics.</p><div id="unified-results"></div></main>`;
+   const requested=scope.replace('levels-','');
+   const selected=this.difficultyLevels.find(level=>level.toLowerCase()===requested)||'';
+   if(this.scope==='resources')this.filters.kind='';
+   if(this.scope!=='levels-all')this.levelTopic='';
+   this.scope='levels-all';
+   this.page=0;
+   this.filters.difficulty=selected;
+   this.filters.company='';
+   const topics=[...new Set(this.items.flatMap(item=>item.topics))].sort((a,b)=>a.localeCompare(b));
+   this.root.innerHTML=`<main class="unified-shell unified-difficulty-view">
+     <header class="unified-heading"><h1>Practice by difficulty</h1></header>
+     ${this.collectionTabs('levels')}
+     <div class="unified-filters unified-level-filters">
+       <label>Source<select aria-label="Question source" onchange="Unified.filters.kind=this.value;Unified.page=0;Unified.results()">${this.sourceOptions()}</select></label>
+       <label>Topic<select aria-label="Level topic" onchange="Unified.levelTopic=this.value;Unified.page=0;Unified.results()"><option value="">All topics</option>${topics.map(topic=>`<option value="${this.h(topic)}" ${topic===this.levelTopic?'selected':''}>${this.h(topic)}</option>`).join('')}</select></label>
+       <label>Progress<select aria-label="Level progress" onchange="Unified.filters.status=this.value;Unified.page=0;Unified.results()"><option value="">All progress</option>${[['todo','Not started'],['attempted','In progress'],['solved','Solved']].map(([id,label])=>`<option value="${id}" ${this.filters.status===id?'selected':''}>${label}</option>`).join('')}</select></label>
+       <label>Sort by<select aria-label="Sort questions" onchange="Unified.levelSort=this.value;Unified.page=0;Unified.results()">${[['difficulty','Difficulty, then title'],['title','Title A–Z'],['number','Problem number']].map(([id,label])=>`<option value="${id}" ${this.levelSort===id?'selected':''}>${label}</option>`).join('')}</select></label>
+       <button class="btn-ghost" onclick="Unified.filters={q:'',difficulty:'',company:'',status:'',kind:''};Unified.levelTopic='';Unified.levelSort='difficulty';Unified.open('collection','levels-all')">Clear filters</button>
+     </div>
+     <section class="unified-difficulty-grid" aria-label="Choose question difficulty">
+       ${['',...this.difficultyLevels].map(level=>`<button class="unified-level-card ${level===selected?'active':''}" aria-pressed="${level===selected}" onclick="Unified.open('collection','levels-${level.toLowerCase()||'all'}')">
+         <h2>${level==='Unknown'?'Unspecified':level||'All levels'}</h2>
+         <div><strong data-level-count="${level}"></strong> questions &amp; topics</div>
+       </button>`).join('')}
+     </section>
+     <div class="unified-filters">
+       <input type="search" aria-label="Search level questions" placeholder="Search titles, topics or source IDs" value="${this.h(this.filters.q)}" oninput="Unified.filters.q=this.value;Unified.page=0;Unified.results()">
+     </div>
+     <details class="unified-panel"><summary>Company preparation · PDF guides</summary><div class="unified-buttons" style="margin-top:14px">${LevelWise.levels.map(level=>`<button class="btn-ghost" onclick="Unified.open('collection','levels-${level.id}')">${this.h(level.title)} →</button>`).join('')}</div></details>
+     <div id="unified-results"></div>
+   </main>`;
    this.results();
+ },
+ levelResults(){
+   const matches=this.filtered('');
+   const counts=new Map([['',matches.length],...this.difficultyLevels.map(level=>[level,0])]);
+   for(const item of matches){
+     const level=this.difficultyBucket(item);
+     counts.set(level,counts.get(level)+1);
+   }
+   const selected=this.filters.difficulty;
+   const rows=selected?matches.filter(item=>this.difficultyBucket(item)===selected):matches;
+   return {counts,rows:this.orderedLevelRows(rows)};
  },
  levelCollection(scope){
    if(scope==='levels'||['all','easy','medium','hard','unknown'].includes(scope.slice(7)))return this.difficultyCollection(scope);
@@ -95,15 +161,22 @@ const Unified={
    this.root.innerHTML=`<main class="unified-shell">${this.heading(scope==='practice'?'Find your next exercise.':'Everything you collected, in one place.',scope==='practice'?'Judged exercises, local practice suites and a full reference collection.':'Search questions, company sheets, reference code, preparation files and PDF books.')}${this.collectionTabs(scope)}${scope!=='resources'?this.importSummary():''}<div class="unified-filters"><input type="search" id="unified-search" aria-label="Search your library" placeholder="Search titles, topics, file names or company names…" value="${this.h(this.filters.q)}" oninput="Unified.filters.q=this.value;Unified.page=0;Unified.results()">${scope!=='resources'?`<select aria-label="Question source" onchange="Unified.filters.kind=this.value;Unified.page=0;Unified.results()">${this.sourceOptions()}</select><select aria-label="Question difficulty" onchange="Unified.filters.difficulty=this.value;Unified.page=0;Unified.results()"><option value="">All difficulties</option>${['Easy','Medium','Hard','Unknown'].map(d=>`<option ${d===this.filters.difficulty?'selected':''}>${d}</option>`).join('')}</select><select aria-label="Company sheet" onchange="Unified.filters.company=this.value;Unified.page=0;Unified.results()"><option value="">All companies</option>${this.data.companies.map(c=>`<option value="${c.slug}" ${c.slug===this.filters.company?'selected':''}>${this.h(this.company(c.slug))}</option>`).join('')}</select><select aria-label="Question progress" onchange="Unified.filters.status=this.value;Unified.page=0;Unified.results()"><option value="">All progress</option>${[['todo','Not started'],['attempted','In progress'],['solved','Solved']].map(([id,label])=>`<option value="${id}" ${id===this.filters.status?'selected':''}>${label}</option>`).join('')}</select>`:`<select aria-label="File type" onchange="Unified.filters.kind=this.value;Unified.page=0;Unified.results()"><option value="">All file types</option>${[...new Set(this.data.resources.map(r=>r.language))].sort().map(l=>`<option value="${l}" ${l===this.filters.kind?'selected':''}>${l.toUpperCase()}</option>`).join('')}</select>`}<button class="btn-ghost" onclick="Unified.filters={q:'',difficulty:'',company:'',status:'',kind:''};Unified.collection(Unified.scope)">Clear filters</button></div><div id="unified-results"></div></main>`;
    this.results();
  },
- filtered(){
+ filtered(difficulty=this.filters.difficulty){
    const f=this.filters,terms=f.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
    if(this.scope==='resources')return this.data.resources.filter(r=>(!f.kind||r.language===f.kind)&&terms.every(t=>`${r.title} ${r.collection} ${r.company}`.toLowerCase().includes(t)));
    const candidates=this.scope==='levels'?(this.levelIndex.get(this.levelId)||[]):this.items;
-   return candidates.filter(p=>{const state=this.state(p),status=p.kind==='exercise'?Progress.status(p.taskId):state.status||'todo';return (this.scope!=='levels'||!this.levelTopic||p.levelTopics.some(t=>t.id===this.levelTopic))&&(this.scope!=='levels-all'||!this.levelTopic||p.topics.includes(this.levelTopic))&&(!f.kind||(f.kind==='existing'?!p.sourceGroup:f.kind==='files-books'?!!p.resourceIds?.length:(p.sourceGroup===f.kind||p.sourceGroups?.includes(f.kind))))&&(this.scope!=='practice'||p.runnable||p.exercises?.length)&&(this.scope!=='bookmarks'||state.star)&&(!f.difficulty||p.difficulty===f.difficulty)&&(!f.company||p.companies[f.company])&&(!f.status||status===f.status||(f.status==='todo'&&status==='unsolved'))&&terms.every(t=>`${p.number} ${p.title} ${p.packId||''} ${(p.packIds||[]).join(' ')} ${(p.aliasTitles||[]).join(' ')} ${p.sourceLabel||''} ${p.topics.join(' ')} ${(p.levelTopics||[]).map(t=>t.title).join(' ')} ${Object.keys(p.companies).join(' ')}`.toLowerCase().includes(t));});
+   return candidates.filter(p=>{const state=this.state(p),status=p.kind==='exercise'?Progress.status(p.taskId):state.status||'todo';return (this.scope!=='levels'||!this.levelTopic||p.levelTopics.some(t=>t.id===this.levelTopic))&&(this.scope!=='levels-all'||!this.levelTopic||p.topics.includes(this.levelTopic))&&this.matchesSource(p,f.kind)&&(this.scope!=='practice'||p.runnable||p.exercises?.length)&&(this.scope!=='bookmarks'||state.star)&&(!difficulty||(this.scope==='levels-all'?this.difficultyBucket(p):p.difficulty)===difficulty)&&(!f.company||p.companies[f.company])&&(!f.status||status===f.status||(f.status==='todo'&&status==='unsolved'))&&terms.every(t=>`${p.number} ${p.title} ${p.packId||''} ${(p.packIds||[]).join(' ')} ${(p.aliasTitles||[]).join(' ')} ${p.sourceLabel||''} ${(p.platformSources||[]).map(s=>this.platformName(s.platform)+' '+s.id).join(' ')} ${p.topics.join(' ')} ${(p.levelTopics||[]).map(t=>t.title).join(' ')} ${Object.keys(p.companies).join(' ')}`.toLowerCase().includes(t));});
  },
  results(){
-   if(!document.getElementById('unified-results'))return;const rows=this.filtered(),pages=Math.max(1,Math.ceil(rows.length/this.pageSize));this.page=Math.min(this.page,pages-1);const first=this.page*this.pageSize,visible=rows.slice(first,first+this.pageSize);
-   let content=this.scope==='resources'?visible.map(r=>`<button class="unified-file-row" onclick="Unified.open('resource','${r.id}')"><span class="unified-file-type">${this.h(r.language.toUpperCase())}</span><div><strong>${this.h(r.title)}</strong><small>${this.h(r.collection)} · ${(r.size/1024).toFixed(1)} KB · ${(r.questionIds||[]).length} linked questions</small></div></button>`).join(''):`<div class="unified-table-wrap"><table class="unified-table"><thead><tr><th></th><th>Question / topic</th><th>Level</th><th class="unified-extra">Type</th><th class="unified-extra">Progress</th></tr></thead><tbody>${visible.map(p=>{const st=this.state(p),status=p.kind==='exercise'?Progress.status(p.taskId):st.status||'todo';return `<tr><td><button class="unified-star ${st.star?'on':''}" onclick="Unified.star('${p.id}')" aria-label="${st.star?'Unsave':'Save'} ${this.h(p.title)}">${st.star?'★':'☆'}</button></td><td><button class="title" onclick="Unified.openItem('${p.id}')">${p.number?this.h(p.number)+'. ':''}${this.h(p.title)}</button><small>${this.h((this.scope==='levels'?p.levelTopics.map(t=>t.title):p.topics).slice(0,3).join(' · '))||'Imported reference'}</small></td><td><span class="badge ${this.h(p.difficulty)}">${this.h(p.difficulty)}</span>${p.difficultyBasis==='Estimated study difficulty'?'<small class="unified-estimated">Estimated</small>':''}</td><td class="unified-extra">${this.typeLabel(p)}</td><td class="unified-extra">${status==='solved'?'✓ Solved':status==='attempted'?'In progress':'Not started'}</td></tr>`;}).join('')}</tbody></table></div>`;
+   if(!document.getElementById('unified-results'))return;
+   const levels=this.scope==='levels-all'?this.levelResults():null;
+   if(levels){
+     this.root.querySelectorAll('[data-level-count]').forEach(el=>{el.textContent=this.count(levels.counts.get(el.dataset.levelCount));});
+   }
+   const rows=levels?.rows||this.filtered(),pages=Math.max(1,Math.ceil(rows.length/this.pageSize));
+   this.page=Math.min(this.page,pages-1);
+   const first=this.page*this.pageSize,visible=rows.slice(first,first+this.pageSize);
+   let content=this.scope==='resources'?visible.map(r=>`<button class="unified-file-row" onclick="Unified.open('resource','${r.id}')"><span class="unified-file-type">${this.h(r.language.toUpperCase())}</span><div><strong>${this.h(r.title)}</strong><small>${this.h(r.collection)} · ${(r.size/1024).toFixed(1)} KB · ${(r.questionIds||[]).length} linked questions</small></div></button>`).join(''):`<div class="unified-table-wrap"><table class="unified-table"><thead><tr><th></th><th>Question / topic</th><th>Level</th><th class="unified-extra">Type</th><th class="unified-extra">Progress</th></tr></thead><tbody>${visible.map(p=>{const st=this.state(p),status=p.kind==='exercise'?Progress.status(p.taskId):st.status||'todo';return `<tr><td><button class="unified-star ${st.star?'on':''}" onclick="Unified.star('${p.id}')" aria-label="${st.star?'Unsave':'Save'} ${this.h(p.title)}">${st.star?'★':'☆'}</button></td><td><button class="title" onclick="Unified.openItem('${p.id}')">${p.number?this.h(p.number)+'. ':''}${this.h(p.title)}</button><small>${this.h((this.scope==='levels'?p.levelTopics.map(t=>t.title):p.topics).slice(0,3).join(' · '))||'Imported reference'}</small></td><td><span class="badge ${this.h(p.difficulty)}">${this.h(this.scope==='levels-all'&&this.difficultyBucket(p)==='Unknown'?'Unspecified':p.difficulty)}</span>${p.difficultyBasis==='Estimated study difficulty'?'<small class="unified-estimated">Estimated</small>':''}</td><td class="unified-extra">${this.typeLabel(p)}</td><td class="unified-extra">${status==='solved'?'✓ Solved':status==='attempted'?'In progress':'Not started'}</td></tr>`;}).join('')}</tbody></table></div>`;
    if(!rows.length)content='<div class="unified-empty">No matches. Try another search or clear your filters.</div>';
    document.getElementById('unified-results').innerHTML=`<p class="unified-note" role="status">${this.count(rows.length)} results${this.scope==='resources'?'':' · Only entries labeled with tests are automatically judged.'}</p>${content}<div class="unified-pager"><span>${rows.length?first+1:0}–${Math.min(first+this.pageSize,rows.length)} of ${this.count(rows.length)}</span><div class="unified-buttons"><button class="btn-ghost" ${this.page===0?'disabled':''} onclick="Unified.page--;Unified.results()">← Previous</button><span>${this.page+1} / ${pages}</span><button class="btn-ghost" ${this.page>=pages-1?'disabled':''} onclick="Unified.page++;Unified.results()">Next →</button></div></div>`;
  },
@@ -125,8 +198,8 @@ const Unified={
    const item=this.byId.get(id);if(!item){this.error(Error('Question not found'));return;}
    this.root.innerHTML='<div class="unified-empty">Opening your question and editor…</div>';const route=this.route;
    try{const detail=await this.loadDetail(item);if(this.route!==route)return;this.current=item;this.detail=detail;this.language=this.state(item).language||'python';if(!['python','javascript'].includes(this.language))this.language='python';this.tab='reading';
-     this.root.innerHTML=`<main class="unified-code-layout"><section class="unified-reading"><div class="unified-question-bar"><button class="btn-ghost" onclick="Unified.open('collection')">← Library</button><div class="unified-buttons"><button class="unified-star ${this.state(item).star?'on':''}" onclick="Unified.setState('${id}',{star:!Unified.state(Unified.current).star});this.classList.toggle('on')" aria-label="Save question">★</button><select class="unified-language" aria-label="Your progress" onchange="Unified.setState('${id}',{status:this.value})">${[['todo','Not started'],['attempted','In progress'],['solved','Solved · self-assessed']].map(([v,l])=>`<option value="${v}" ${v===(this.state(item).status||'todo')?'selected':''}>${l}</option>`).join('')}</select></div></div><nav class="unified-question-tabs" aria-label="Question details">${[['reading','Read'],['solutions','Reference solutions'],['notes','My notes'],['history','Attempts']].map(([v,l])=>`<button data-unified-tab="${v}" onclick="Unified.tab='${v}';Unified.reading()">${l}</button>`).join('')}</nav><article class="unified-reading-body" id="unified-reading"></article></section><section class="unified-coding"><div class="unified-question-bar"><div class="unified-buttons"><strong style="font-size:11px">Coding workspace</strong><select class="unified-language" aria-label="Code language" onchange="Unified.changeLanguage(this.value)"><option value="python" ${this.language==='python'?'selected':''}>Python</option><option value="javascript" ${this.language==='javascript'?'selected':''}>JavaScript</option></select></div><span class="unified-save" id="unified-save">Saved locally</span></div><div class="unified-editor" id="unified-code"></div><section class="unified-runner"><div class="unified-buttons"><button class="btn-primary" id="unified-run" onclick="Unified.run()">Run</button><button class="btn-ghost" id="unified-submit" ${detail.practice?'':'disabled title="No verified local suite for this question"'} onclick="Unified.run('submit')">Check full practice suite</button><button class="btn-ghost" onclick="Unified.custom=!Unified.custom;document.getElementById('unified-custom').hidden=!Unified.custom">Custom input</button></div><div id="unified-custom" ${detail.practice?'hidden':''}><label for="unified-function">Function name</label><input id="unified-function" value="${this.h(detail.practice?.function||'solve')}" aria-label="Function name"><label for="unified-args">Arguments · JSON array of positional arguments</label><textarea id="unified-args" aria-label="Function arguments">${this.h(JSON.stringify(detail.practice?.tests[0].args||[[1,2,3]]))}</textarea><button class="btn-ghost" onclick="Unified.run('custom')">Run custom input</button></div><div class="unified-run-result" id="unified-output"><p class="unified-note">${detail.practice?`${detail.practice.tests.length} local practice tests. Run checks the sample cases.`:'No verified suite was included. Use custom input and review the output.'}</p></div></section></section></main>`;
-     this.editor=EditorTools.create(document.getElementById('unified-code'),{...monacoOptions(),value:this.draft(item)??this.starter(item,detail),language:Editor.langMap(this.language)});this.editor.onDidChangeModelContent(()=>this.saveDraft());this.editor.addCommand(2048|3,()=>this.run());this.custom=!detail.practice;this.reading();
+     this.root.innerHTML=`<main class="unified-code-layout"><section class="unified-reading"><div class="unified-question-bar"><button class="btn-ghost" onclick="Unified.open('collection')">← Library</button><div class="unified-buttons"><button class="unified-star ${this.state(item).star?'on':''}" onclick="Unified.setState('${id}',{star:!Unified.state(Unified.current).star});this.classList.toggle('on')" aria-label="Save question">★</button><select class="unified-language" aria-label="Your progress" onchange="Unified.setState('${id}',{status:this.value})">${[['todo','Not started'],['attempted','In progress'],['solved','Solved · self-assessed']].map(([v,l])=>`<option value="${v}" ${v===(this.state(item).status||'todo')?'selected':''}>${l}</option>`).join('')}</select></div></div><nav class="unified-question-tabs" aria-label="Question details">${[['reading','Read'],['solutions','Reference solutions'],['notes','My notes'],['history','Attempts']].map(([v,l])=>`<button data-unified-tab="${v}" onclick="Unified.tab='${v}';Unified.reading()">${l}</button>`).join('')}</nav><article class="unified-reading-body" id="unified-reading"></article></section><section class="unified-coding"><div class="unified-question-bar"><div class="unified-buttons"><strong style="font-size:11px">Coding workspace</strong><select class="unified-language" aria-label="Code language" onchange="Unified.changeLanguage(this.value)"><option value="python" ${this.language==='python'?'selected':''}>Python</option><option value="javascript" ${this.language==='javascript'?'selected':''}>JavaScript</option></select></div><span class="unified-save" id="unified-save">Saved locally</span></div><div class="unified-editor" id="unified-code"></div>${this.practicePanel(detail)}</section></main>`;
+     this.editor=EditorTools.create(document.getElementById('unified-code'),{...monacoOptions(),value:this.draft(item)??this.starter(item,detail),language:Editor.langMap(this.language)});this.editor.onDidChangeModelContent(()=>this.saveDraft());this.practiceInput=detail.practice?'samples':'custom';this.reading();
    }catch(e){if(this.route===route)this.error(e);}
  },
  changeLanguage(language){this.saveDraft();this.language=language;EditorTools.language(this.editor.getModel(),Editor.langMap(language));this.editor.setValue(this.draft(this.current,language)??this.starter(this.current,this.detail,language));},
@@ -134,25 +207,166 @@ const Unified={
    const p=this.current,d=this.detail,root=document.getElementById('unified-reading');if(!root)return;
    document.querySelectorAll('[data-unified-tab]').forEach(b=>b.classList.toggle('active',b.dataset.unifiedTab===this.tab));
    if(this.tab==='reading'){
-     root.innerHTML=`<h1>${p.number?this.h(p.number)+'. ':''}${this.h(p.title)}</h1><div class="unified-buttons"><span class="badge ${p.difficulty}">${this.h(p.difficulty)}</span>${p.topics.slice(0,4).map(t=>`<span class="unified-status">${this.h(t)}</span>`).join('')}</div>${p.exercises?.length?`<div class="unified-buttons" style="margin:15px 0">${p.exercises.map(q=>`<button class="btn-ghost" onclick="Unified.open('problem',${q.id})">Open input/output exercise →</button>`).join('')}</div>`:''}${d.documents.length>1?`<label class="unified-note">Reading source <select class="unified-language" onchange="Unified.statement(+this.value)">${d.documents.map((doc,i)=>`<option value="${i}">${this.h(doc.title)}</option>`).join('')}</select></label>`:''}<div class="unified-description" id="unified-statement"></div><div class="unified-note">${d.practice?'Local practice suites are separate from official platform submissions. They do not check every possible edge case.':''}</div>`;this.statement(0);this.readingSource();
+     root.innerHTML=`<h1>${p.number?this.h(p.number)+'. ':''}${this.h(p.title)}</h1><div class="unified-buttons"><span class="badge ${p.difficulty}">${this.h(p.difficulty)}</span>${p.topics.slice(0,4).map(t=>`<span class="unified-status">${this.h(t)}</span>`).join('')}</div>${this.platformLinks(p)}${p.exercises?.length?`<div class="unified-buttons" style="margin:15px 0">${p.exercises.map(q=>`<button class="btn-ghost" onclick="Unified.open('problem',${q.id})">Open input/output exercise →</button>`).join('')}</div>`:''}${d.documents.length>1?`<label class="unified-note">Reading source <select class="unified-language" onchange="Unified.statement(+this.value)">${d.documents.map((doc,i)=>`<option value="${i}">${this.h(doc.title)}</option>`).join('')}</select></label>`:''}<div class="unified-description" id="unified-statement"></div><div class="unified-note">${d.practice?'Local practice suites are separate from official platform submissions. They do not check every possible edge case.':''}</div>`;this.statement(0);this.readingSource();
    }else if(this.tab==='solutions'){
      root.innerHTML=`<h2>Reference solutions</h2><p class="unified-note">Imported reference code is kept with its source. It has not been automatically verified.</p>${d.solutions.length?`<select class="unified-language" style="max-width:100%;width:100%" aria-label="Reference solution" onchange="Unified.solution(+this.value)">${d.solutions.map((s,i)=>`<option value="${i}">${this.h(this.languageName(s.language))} · Reference ${i+1}</option>`).join('')}</select><div id="unified-solution"></div>`:'<p>No separate reference solution was supplied.</p>'}`;if(d.solutions.length)this.solution(0);
    }else if(this.tab==='notes')root.innerHTML=`<h2>Your thinking space</h2><p class="unified-note">Approach, complexity, edge cases and ideas to revisit. Saved with the rest of your learning progress.</p><textarea class="unified-notes" id="unified-notes" aria-label="Personal notes" placeholder="What is the key idea?" oninput="Store.setRaw('library_notes_'+Unified.current.id,this.value)">${this.h(this.notes(p))}</textarea>`;
    else{const history=this.state(p).history||[];root.innerHTML=`<h2>Your attempts</h2>${history.length?history.map(s=>`<div class="unified-progress-row"><div>${this.h(s.verdict)}<small style="display:block;color:var(--text-secondary)">${this.h(s.language)} · ${s.duration||0} ms</small></div><small>${this.h(new Date(s.at).toLocaleString())}</small></div>`).join(''):'<p class="unified-note">Check a full practice suite to record your first attempt.</p>'}`;}
  },
  sanitize(value){const fragment=DOMPurify.sanitize(value,{RETURN_DOM_FRAGMENT:true,FORBID_TAGS:['script','style','form','input','button','iframe','object'],FORBID_ATTR:['style','srcset']});fragment.querySelectorAll('img').forEach(img=>{const src=img.getAttribute('src')||'';if(src.startsWith('offline/images/'))img.src=new URL('studio/'+src,document.baseURI).href;else if(src.startsWith('/assets/imported/'))img.src=new URL(src.slice(1),document.baseURI).href;else img.replaceWith(document.createTextNode('[Diagram not included locally]'));});fragment.querySelectorAll('a').forEach(a=>{const href=a.getAttribute('href')||'';if(/^https?:\/\//.test(href)){a.target='_blank';a.rel='noopener noreferrer';}else a.removeAttribute('href');});return fragment;},
- statement(index){const target=document.getElementById('unified-statement');if(target){const fragment=this.sanitize(this.detail.documents[index]?.html||'<p>No statement was supplied for this entry.</p>');const first=fragment.firstElementChild;if(first?.matches('h1,h2')&&this.normalize(first.textContent)===this.normalize((this.current.number||'')+this.current.title))first.remove();target.replaceChildren(fragment);}},
+ statement(index){const target=document.getElementById('unified-statement');if(target){const fragment=this.sanitize(this.detail.documents[index]?.html||(this.current.platformSources?.length?'<p>Open the original source above to read the full question.</p>':'<p>No statement was supplied for this entry.</p>'));const first=fragment.firstElementChild;if(first?.matches('h1,h2')&&this.normalize(first.textContent)===this.normalize((this.current.number||'')+this.current.title))first.remove();target.replaceChildren(fragment);}},
  solution(index){const s=this.detail.solutions[index];document.getElementById('unified-solution').innerHTML=`<div class="unified-buttons" style="margin:13px 0"><button class="btn-ghost" onclick="copyText(Unified.detail.solutions[${index}].code,'Code copied')">Copy code</button><button class="btn-ghost" onclick="download(Unified.detail.solutions[${index}].name,Unified.detail.solutions[${index}].code,'text/plain')">Download file</button></div><p class="unified-note">${this.h(s.source||'Original imported collection')}</p><pre><code>${this.h(s.code)}</code></pre>`;},
- async run(mode){
-   if(this.running)return;mode=mode||(this.detail.practice?'run':'custom');const item=this.current,detail=this.detail,language=this.language,code=this.editor.getValue();let custom,fn=detail.practice?.function||'solve';
-   if(mode==='custom'){try{custom=JSON.parse(document.getElementById('unified-args').value);if(!Array.isArray(custom))throw Error();fn=document.getElementById('unified-function').value;}catch{Toast.show('Custom input must be a JSON array of arguments.','error');return;}}
-   this.saveDraft();this.running=true;document.getElementById('unified-run').disabled=true;document.getElementById('unified-submit').disabled=true;const output=document.getElementById('unified-output');output.innerHTML='<p class="unified-note">Running your code…</p>';
-   try{const request={id:item.id,language,code,mode,custom,function:fn};const result=language==='javascript'?await this.runJavaScript(request,detail):await this.api('run',request);if(mode==='submit'){const state=this.state(item),history=[{verdict:result.verdict,language,duration:result.duration||0,at:Date.now()},...(state.history||[])].slice(0,100);this.setState(item.id,{status:result.accepted?'solved':state.status==='solved'?'solved':'attempted',history});Learning.record({id:'reference:'+item.id,eventId:'reference-'+Date.now(),source:'reference',topic:item.topics[0]||'Coding',correct:!!result.accepted,timeMs:result.duration||0});}
-     if(this.current?.id!==item.id||!output.isConnected)return;
-     const progressSelect=document.querySelector('#view-unified select[aria-label="Your progress"]');if(progressSelect)progressSelect.value=this.state(item).status||'todo';if(this.tab==='history')this.reading();
-     output.innerHTML=`<h3 class="${result.error||result.cases?.some(c=>c.passed===false)?'fail':''}">${this.h(result.verdict||'Could not run')}</h3>${result.error?`<pre>${this.h(result.error)}</pre>`:''}${(result.cases||[]).map((c,i)=>`<h4>Case ${i+1} · ${c.passed===null?'Executed':c.passed?'Passed':'Review output'}</h4><pre>Arguments: ${this.h(JSON.stringify(c.args))}\nYour answer: ${this.h(JSON.stringify(c.actual))}${c.passed!==null?'\nExpected: '+this.h(JSON.stringify(c.expected)):''}</pre>`).join('')}${result.stdout?`<h4>Console output</h4><pre>${this.h(result.stdout)}</pre>`:''}<p class="unified-note">${this.h(result.duration||0)} ms · ${this.h(result.scope||'Local execution')}</p>`;
-   }catch(e){if(output.isConnected)output.innerHTML=`<h3 class="fail">Could not run</h3><pre>${this.h(e.message)}</pre>`;}finally{this.running=false;if(document.getElementById('unified-run'))document.getElementById('unified-run').disabled=false;if(document.getElementById('unified-submit'))document.getElementById('unified-submit').disabled=!this.detail.practice;}
- },
+  practicePanel(detail){
+    const suite=detail.practice,samples=suite?.tests.slice(0,2)||[];
+    const saved=Store.get(this.practiceInputKey(),null);
+    const sampleButtons=samples.map((_,i)=>`<button type="button" class="btn-ghost" data-practice-case="${i}" aria-pressed="${i===0}" onclick="Unified.selectSample(${i})">Sample ${i+1}</button>`).join('');
+    return `<section class="unified-runner" aria-label="Local practice runner">
+      <header class="practice-run-bar">
+        <div class="practice-switch" role="group" aria-label="Practice panel">
+          <button type="button" data-practice-panel="input" aria-pressed="true" onclick="Unified.showPracticePanel('input')">Test cases</button>
+          <button type="button" data-practice-panel="result" aria-pressed="false" onclick="Unified.showPracticePanel('result')">Results</button>
+        </div>
+        <div class="practice-run-actions">
+          <button class="btn-ghost" id="unified-run" title="Run (Ctrl+Enter)" aria-keyshortcuts="Control+Enter" onclick="Unified.run()">Run</button>
+          <button class="btn-primary" id="unified-submit" ${suite?'title="Submit to the full local suite (Ctrl+Shift+Enter)"':'disabled title="No verified local suite for this question"'} aria-keyshortcuts="Control+Shift+Enter" onclick="Unified.run('submit')">Submit</button>
+        </div>
+      </header>
+      <div id="unified-case-panel" class="practice-panel-body">
+        ${suite?`<div class="practice-switch practice-case-switch" role="group" aria-label="Test case input">${sampleButtons}<button type="button" class="btn-ghost" data-practice-case="custom" aria-pressed="false" onclick="Unified.selectSample('custom')">Custom</button></div>`:''}
+        <div id="unified-sample" ${suite?'':'hidden'}>${samples.length?this.sampleContent(samples[0],0):''}</div>
+        <div id="unified-custom" ${suite?'hidden':''}>
+          ${suite?'':'<p class="unified-note">No verified suite is available. Run your function with custom arguments.</p>'}
+          <label for="unified-function">Function name</label>
+          <input id="unified-function" value="${this.h(suite?.function||saved?.name||'solve')}" ${suite?'readonly':''} spellcheck="false" oninput="Unified.savePracticeInput()">
+          <label for="unified-args">Arguments · JSON array in parameter order</label>
+          <textarea id="unified-args" rows="3" spellcheck="false" autocomplete="off" oninput="Unified.savePracticeInput()">${this.h(saved?.args??JSON.stringify(samples[0]?.args||[]))}</textarea>
+          <p class="practice-input-error" id="unified-input-error" role="alert" hidden></p>
+        </div>
+      </div>
+      <div id="unified-result-panel" class="practice-panel-body" hidden>
+        <p id="unified-result-status" class="unified-note" role="status">Run or submit your code to see results.</p>
+        <div class="unified-run-result" id="unified-output"></div>
+      </div>
+    </section>`;
+  },
+  practiceInputKey(){return 'library_draft_'+this.current.id+'_custom_case';},
+  savePracticeInput(){
+    if(!this.current)return;
+    const args=document.getElementById('unified-args');
+    Store.set(this.practiceInputKey(),{args:args.value,name:document.getElementById('unified-function').value});
+    document.getElementById('unified-input-error').hidden=true;
+    args.removeAttribute('aria-invalid');
+  },
+  useCaseArguments(values){
+    this.showPracticePanel('input');
+    this.selectSample('custom');
+    const args=document.getElementById('unified-args');
+    args.value=JSON.stringify(values);
+    this.savePracticeInput();
+    args.focus();
+  },
+  sampleContent(sample,index){
+    const fields=sample.args.map((value,i)=>this.practiceValue(this.detail.practice.params?.[i]||`Argument ${i+1}`,value));
+    return `<div class="practice-values">${fields.join('')}${this.practiceValue('Expected',sample.expected)}</div>
+      <div class="practice-sample-foot"><button type="button" class="btn-ghost" onclick="Unified.selectSample('custom',${index})">Edit as custom</button><span class="unified-note">Run checks samples. Submit checks all ${this.detail.practice.tests.length} local cases.</span></div>`;
+  },
+  practiceValue(label,value){
+    return `<div class="practice-value"><span>${this.h(label)}</span><pre>${this.h(JSON.stringify(value)??'—')}</pre></div>`;
+  },
+  showPracticePanel(panel){
+    document.getElementById('unified-case-panel').hidden=panel!=='input';
+    document.getElementById('unified-result-panel').hidden=panel!=='result';
+    this.root.querySelectorAll('[data-practice-panel]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.practicePanel===panel)));
+  },
+  selectSample(index,copyIndex){
+    const custom=index==='custom';
+    this.practiceInput=custom?'custom':'samples';
+    const sample=document.getElementById('unified-sample');
+    sample.hidden=custom;
+    document.getElementById('unified-custom').hidden=!custom;
+    this.root.querySelectorAll('[data-practice-case]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.practiceCase===String(index))));
+    if(!custom)sample.innerHTML=this.sampleContent(this.detail.practice.tests[index],index);
+    if(copyIndex!==undefined)this.useCaseArguments(this.detail.practice.tests[copyIndex].args);
+  },
+  selectResultCase(index){
+    const test=this.practiceResults?.[index];
+    if(test)this.useCaseArguments(test.args);
+  },
+  filterPracticeResults(onlyFailed){
+    this.root.querySelectorAll('#unified-output [data-case-outcome]').forEach(row=>{
+      row.hidden=onlyFailed&&row.dataset.caseOutcome!=='false';
+    });
+  },
+  practiceResult(result){
+    const cases=result.cases||[];
+    const firstFailure=cases.findIndex(row=>row.passed===false);
+    const filter=firstFailure>=0&&cases.some(row=>row.passed===true)?'<label><input type="checkbox" onchange="Unified.filterPracticeResults(this.checked)"> Show only failed cases</label>':'';
+    return `${result.error?this.practiceValue('Error',result.error):''}${filter}${cases.map((row,i)=>`<details class="practice-result-case" data-case-outcome="${row.passed}" ${i===Math.max(0,firstFailure)?'open':''}>
+      <summary><span>Case ${i+1}</span><span data-outcome="${row.passed}">${row.passed===null?'Executed':row.passed?'Passed':'Wrong answer'}</span></summary>
+      <div class="practice-values">${this.practiceValue('Arguments',row.args)}${this.practiceValue('Your output',row.actual)}${row.passed!==null?this.practiceValue('Expected',row.expected):''}</div>
+      ${row.passed!==null?`<button type="button" class="btn-ghost practice-reuse-case" onclick="Unified.selectResultCase(${i})">Use as custom</button>`:''}
+      </details>`).join('')}${result.stdout?`<details class="practice-result-case" open><summary>Console output</summary><pre>${this.h(result.stdout)}</pre></details>`:''}`;
+  },
+  async run(mode){
+    if(this.running||!this.editor)return;
+    const {current:item,detail,language}=this;
+    if(mode==='submit'&&!detail.practice)return;
+    mode=mode||(!detail.practice||this.practiceInput==='custom'?'custom':'run');
+    const code=this.editor.getValue();
+    let custom,fn=detail.practice?.function||'solve';
+    if(mode==='custom'){
+      const args=document.getElementById('unified-args'),inputError=document.getElementById('unified-input-error');
+      try{
+        custom=JSON.parse(args.value);
+        if(!Array.isArray(custom))throw Error();
+      }catch{
+        this.showPracticePanel('input');
+        inputError.textContent='Enter a JSON array of arguments, for example [[2,7,11,15],9].';
+        inputError.hidden=false;
+        args.setAttribute('aria-invalid','true');
+        args.focus();
+        return;
+      }
+      inputError.hidden=true;
+      args.removeAttribute('aria-invalid');
+      fn=document.getElementById('unified-function').value.trim();
+    }
+    const output=document.getElementById('unified-output'),status=document.getElementById('unified-result-status');
+    const runButton=document.getElementById('unified-run'),submitButton=document.getElementById('unified-submit');
+    this.saveDraft();
+    this.running=true;
+    runButton.disabled=submitButton.disabled=true;
+    output.replaceChildren();
+    status.dataset.outcome='';
+    status.textContent=mode==='submit'?'Checking full local suite…':'Running your code…';
+    this.showPracticePanel('result');
+    try{
+      const request={id:item.id,language,code,mode,custom,function:fn};
+      const result=language==='javascript'?await this.runJavaScript(request,detail):await this.api('run',request);
+      if(mode==='submit'){
+        const state=this.state(item),history=[{verdict:result.verdict,language,duration:result.duration||0,at:Date.now()},...(state.history||[])].slice(0,100);
+        this.setState(item.id,{status:result.accepted?'solved':state.status==='solved'?'solved':'attempted',history});
+        Learning.record({id:'reference:'+item.id,eventId:'reference-'+Date.now(),source:'reference',topic:item.topics[0]||'Coding',correct:!!result.accepted,timeMs:result.duration||0});
+      }
+      if(!output.isConnected)return;
+      const progressSelect=this.root.querySelector('select[aria-label="Your progress"]');
+      if(progressSelect)progressSelect.value=this.state(item).status||'todo';
+      if(this.tab==='history')this.reading();
+      const cases=result.cases||[],passed=cases.filter(row=>row.passed===true).length;
+      this.practiceResults=cases;
+      status.dataset.outcome=result.error||cases.some(row=>row.passed===false)?'false':mode==='custom'?'':'true';
+      const counts=mode!=='custom'&&cases.length?` · ${passed}/${cases.length} passed`:'';
+      const duration=Number.isFinite(result.duration)?` · ${result.duration} ms total`:'';
+      status.textContent=`${result.verdict||'Could not run'}${counts}${duration} · ${this.languageName(language)}`;
+      output.innerHTML=this.practiceResult(result);
+    }catch(e){
+      if(output.isConnected){status.dataset.outcome='false';status.textContent='Could not run';output.innerHTML=this.practiceValue('Error',e.message);}
+    }finally{
+      this.running=false;
+      runButton.disabled=false;
+      submitButton.disabled=!detail.practice;
+    }
+  },
  runJavaScript(request,detail){
    if(request.mode!=='custom'&&!detail.practice)return Promise.reject(Error('Use custom input for this reference question.'));
    const tests=request.mode==='custom'?[{args:request.custom}]:detail.practice.tests.slice(0,request.mode==='run'?2:undefined);
@@ -168,14 +382,14 @@ const Unified={
  },
  progress(){
    const refs=this.items.filter(p=>p.kind==='reference'),solved=refs.filter(p=>this.state(p).status==='solved'),started=refs.filter(p=>this.state(p).status==='attempted'),completed=Object.values(Study.progress()).filter(s=>s.completed).length,histories=refs.flatMap(p=>(this.state(p).history||[]).map(h=>({...h,item:p}))).sort((a,b)=>b.at-a.at).slice(0,15);
-   this.root.innerHTML=`<main class="unified-shell">${this.heading('Your work adds up.','Coding, learning, assessments and reference practice are saved together.',`<button class="btn-primary" onclick="DataIO.exportProgress()">Back up all progress</button><button class="btn-ghost" onclick="DataIO.importProgress()">Restore progress</button>`)}<section class="unified-stats">${[[completed,'Lessons completed'],[Progress.solved().length,'Judged exercises solved'],[solved.length,'Reference questions solved'],[started.length,'Reference questions in progress']].map(([n,l])=>`<div class="unified-stat"><strong>${this.count(n)}</strong><small>${l}</small></div>`).join('')}</section><div class="unified-grid">${[['dashboard','Your learning dashboard','Daily targets, active time and weak topics.'],['revision','Smart revision','Revisit mistakes and topics that are due.'],['mycode','Saved code','Return to snippets and saved projects.']].map(([v,t,d])=>`<button class="unified-card" onclick="Unified.open('${v}')"><h2>${t}</h2><p>${d}</p><footer><span>Open</span><span>→</span></footer></button>`).join('')}</div><section class="unified-panel"><h2>Recent reference practice</h2>${histories.map(s=>`<div class="unified-progress-row"><button onclick="Unified.open('question','${s.item.id}')">${this.h(s.item.title)}<small style="display:block;color:var(--text-secondary)">${this.h(s.verdict)} · ${this.h(s.language)}</small></button><small>${this.h(new Date(s.at).toLocaleString())}</small></div>`).join('')||'<p>Your completed practice-suite checks will appear here.</p>'}</section><section class="unified-panel"><h2>One backup for the whole workspace</h2><p>Export includes learning, tests, coding history, imported-question drafts, notes and saved references. Folder backup runs locally. External account credentials are excluded.</p><div class="unified-buttons" style="margin-top:13px"><button class="btn-ghost" onclick="SaveBridge.open()">Saving status</button><a class="btn-ghost" href="/downloads/Pratice-Code-Offline.zip" download>Download offline website</a></div></section></main>`;
+   this.root.innerHTML=`<main class="unified-shell">${this.heading('Your work adds up.','Coding, learning, assessments and reference practice are saved together.',`<button class="btn-primary" onclick="DataIO.exportProgress()">Back up all progress</button><button class="btn-ghost" onclick="DataIO.importProgress()">Restore progress</button>`)}<section class="unified-stats">${[[completed,'Lessons completed'],[Progress.solved().length,'Judged exercises solved'],[solved.length,'Reference questions solved'],[started.length,'Reference questions in progress']].map(([n,l])=>`<div class="unified-stat"><strong>${this.count(n)}</strong><small>${l}</small></div>`).join('')}</section><div class="unified-grid">${[['dashboard','Your learning dashboard','Daily targets, active time and weak topics.'],['revision','Smart revision','Revisit mistakes and topics that are due.'],['mycode','Saved code','Return to snippets and saved projects.']].map(([v,t,d])=>`<button class="unified-card" onclick="Unified.open('${v}')"><h2>${t}</h2><p>${d}</p><footer><span>Open</span><span>→</span></footer></button>`).join('')}</div><section class="unified-panel"><h2>Recent reference practice</h2>${histories.map(s=>`<div class="unified-progress-row"><button onclick="Unified.open('question','${s.item.id}')">${this.h(s.item.title)}<small style="display:block;color:var(--text-secondary)">${this.h(s.verdict)} · ${this.h(s.language)}</small></button><small>${this.h(new Date(s.at).toLocaleString())}</small></div>`).join('')||'<p>Your completed practice-suite checks will appear here.</p>'}</section><section class="unified-panel"><h2>One backup for the whole workspace</h2><p>Export includes learning, tests, coding history, imported-question drafts, notes and saved references. Folder backup runs locally. External account credentials are excluded.</p><div class="unified-buttons" style="margin-top:13px"><button class="btn-ghost" onclick="SaveBridge.open()">Saving status</button><a class="btn-ghost" href="./downloads/Pratice-Code-Offline.zip" download>Download offline website</a></div></section></main>`;
  },
  async init(){
    this.root=document.createElement('section');this.root.id='view-unified';this.root.className='view unified-view';document.getElementById('app').append(this.root);
    const left=document.querySelector('#navbar .nav-left'),history=left.querySelector('.history-controls'),modes=left.querySelector('.mode-switch');left.replaceChildren();if(history)left.append(history);
    const brand=document.createElement('button');brand.className='logo';brand.innerHTML='<span class="unified-mark">&lt;/&gt;</span>Pratice Code';brand.onclick=()=>this.open('home');left.append(brand);
    if(modes){modes.classList.add('unified-legacy-modes');left.append(modes);}
-   const nav=document.createElement('nav');nav.className='unified-nav';nav.setAttribute('aria-label','Main workspace');nav.innerHTML=[['home','Home'],['playground','Coding Lab'],['practice','Practice'],['study','Learn'],['assessments','Exams'],['collection','Library'],['progress-all','Progress']].map(([view,label])=>`<button data-unified-nav="${view}" onclick="Unified.open('${view}')">${label}</button>`).join('');left.append(nav);
+   const nav=document.createElement('nav');nav.className='unified-nav';nav.setAttribute('aria-label','Main workspace');nav.innerHTML=[['playground','Coding Lab'],['practice','Practice'],['assessments','Exams']].map(([view,label])=>`<button data-unified-nav="${view}" onclick="Unified.open('${view}')">${label}</button>`).join('');left.append(nav);
    document.getElementById('modal-welcome')?.classList.remove('show');document.querySelector('#navbar .avatar').textContent='P';Navigation.controls();
    this.ready=this.bootData();
    const render=Navigation.render.bind(Navigation);Navigation.render=route=>{this.saveDraft();if(this.running){Toast.show('Wait for the current evaluation to finish.','info');return;}if(route.view==='practice')route={view:'collection',arg:'practice'};if(route.view==='library')route={view:'collection'};if(route.view==='problem'&&String(route.arg).startsWith('lc-'))route={view:'question',arg:route.arg};if(route.view==='studio'||route.view==='problems')route={view:'home'};
@@ -187,8 +401,7 @@ const Unified={
    const busy=ProgressBackup.busy.bind(ProgressBackup);ProgressBackup.busy=()=>this.running||busy();
    App.home=()=>this.open('home');App.run=()=>{if(Router.current==='unified'&&this.current&&this.editor)this.run();else if(Router.current==='playground')Playground.run();else Runner.run();};
    const originalRecord=Navigation.record.bind(Navigation);Navigation.record=route=>{const result=originalRecord(route);this.highlight(route.view==='collection'&&route.arg==='practice'?'practice':route.view);return result;};
-   LocalBridge.load().then(capabilities=>{const available=capabilities?.languages||[];for(const option of document.querySelectorAll('#pg-lang option,#lang-select option')){if(['c','cpp','java'].includes(option.value)){option.disabled=false;option.title=available.includes(option.value)?'Runs with the local compiler.':'Runs with the online compiler when connected.';}}});
-   const initial=Navigation.parse(location.hash);const route=!location.hash||['list','studio','problems'].includes(initial.view)?{view:'home'}:initial;Navigation.render(route);Navigation.record(route);
+   const initial=Navigation.parse(location.hash);const route=!location.hash||['home','list','studio','problems'].includes(initial.view)?{view:'playground'}:initial;Navigation.render(route);Navigation.record(route);
    this.ready.catch(e=>this.error(e));
    window.addEventListener('pagehide',()=>this.saveDraft());
    document.addEventListener('keydown',event=>{if(this.editor&&this.route?.view==='question'&&(event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();event.stopImmediatePropagation();this.run(event.shiftKey?'submit':undefined);}},true);
@@ -214,10 +427,4 @@ Learning.focus=function(source,topic){if(source==='reference'){const p=Unified.i
 UI.welcome=()=>{};
 window.addEventListener('DOMContentLoaded',()=>Unified.init());
 
-// Browser engines run locally; the language workspace adds online compiler fallback when needed.
-Cloud.run=async function(language,code,stdin){const capabilities=await LocalBridge.load();if(!capabilities?.languages.includes(language))throw {kind:'notready',message:'Offline '+language+' execution needs a local compiler/JDK. Python, JavaScript, SQLite and web previews are already bundled.'};const result=await LocalBridge.request('run',{language,code,stdin,timeout:Math.max(.1,Math.min(15,SETTINGS.timeout||5))});if(result.status==='timeout')throw {kind:'tle'};return {...result,compileError:result.status==='compile-error'};};
-RuntimeAssets.base=kind=>new URL('vendor/runtimes/'+kind+'/',document.baseURI).href;
-
-const unifiedSettings=UI.openSettings.bind(UI);
-UI.openSettings=function(){unifiedSettings();for(const section of document.querySelectorAll('#modal-settings .settings-section'))if(section.textContent.includes('JDoodle'))section.innerHTML='<h3>Offline execution</h3><p style="font-size:12px;color:var(--text-secondary)">Python, JavaScript, TypeScript, SQLite and web previews are included. Other languages use an installed local compiler or the online compiler; online runs send the selected program and its related source files to Wandbox.</p>';};
-OfflineAccess.open=async function(){if(window.PRATICE_STATIC){window.open('https://github.com/laxtline/Pratice-Code/releases/latest','_blank','noopener');return;}UI.close();let modal=document.getElementById('modal-offline-access');if(!modal){modal=document.createElement('section');modal.id='modal-offline-access';modal.className='modal-overlay';document.body.append(modal);}modal.innerHTML='<div class="modal"><div class="modal-head"><h2>Your offline study website</h2><button class="x-close" onclick="UI.close()" aria-label="Close">×</button></div><div class="modal-body"><p>Courses, practice, tests, books, reference code and the editor engines are included in this folder. You can disconnect the internet. Keep the local launcher running while using the website.</p><div class="academy-actions"><a class="btn-primary" href="/downloads/Pratice-Code-Offline.zip" download>Download complete offline website</a><button class="btn-ghost" onclick="DataIO.exportProgress()">Back up all progress</button><button class="btn-ghost" onclick="DataIO.importProgress()">Restore progress</button><button class="btn-ghost" onclick="SaveBridge.open()">Saving status</button></div><p style="margin-top:15px">To use another computer, extract the full folder and run Install and Start.cmd on Windows, or python3 install.py on macOS/Linux. Python 3.10+ is required; Node.js and npm are not needed.</p><p>Python, JavaScript, TypeScript, SQL and web previews work offline. Other compiler languages need internet or a matching local compiler. External source links are optional online references.</p></div><div class="modal-foot"><button class="btn-primary" onclick="UI.close()">Done</button></div></div>';modal.classList.add('show');};
+OfflineAccess.open=async function(){UI.close();let modal=document.getElementById('modal-offline-access');if(!modal){modal=document.createElement('section');modal.id='modal-offline-access';modal.className='modal-overlay';document.body.append(modal);}modal.innerHTML='<div class="modal"><div class="modal-head"><h2>Your offline study website</h2><button class="x-close" onclick="UI.close()" aria-label="Close">×</button></div><div class="modal-body"><p>Courses, practice, tests, books, reference code and the editor engines are included in this folder. You can disconnect the internet. Keep the local launcher running while using the website.</p><div class="academy-actions"><a class="btn-primary" href="./downloads/Pratice-Code-Offline.zip" download>Download complete offline website</a><button class="btn-ghost" onclick="DataIO.exportProgress()">Back up all progress</button><button class="btn-ghost" onclick="DataIO.importProgress()">Restore progress</button><button class="btn-ghost" onclick="SaveBridge.open()">Saving status</button></div><p style="margin-top:15px">To use another computer, extract the full folder and run Install and Start.cmd on Windows, or python3 install.py on macOS/Linux. Python 3.10+ is required; Node.js and npm are not needed.</p><p>Bundled languages work offline. Other languages require a matching local compiler or interpreter. External reference links open their original websites.</p></div><div class="modal-foot"><button class="btn-primary" onclick="UI.close()">Done</button></div></div>';modal.classList.add('show');};

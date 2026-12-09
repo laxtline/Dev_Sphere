@@ -106,7 +106,10 @@ class PracticeChecks(unittest.TestCase):
     def test_10_studio_and_private_backup_bridge(self):
         with urlopen(self.base+'/') as response:
             page=response.read().decode('utf-8')
-            self.assertEqual(response.headers['Content-Security-Policy'],"frame-ancestors 'none'")
+            policy=dict(directive.strip().split(' ',1) for directive in response.headers['Content-Security-Policy'].split(';'))
+            self.assertEqual(policy['frame-ancestors'],"'none'")
+            self.assertEqual(policy['connect-src'],"'self' blob: data:")
+            self.assertEqual(policy['worker-src'],"'self' blob:")
             self.assertIn('/unified.js',page)
             self.assertNotIn('studio-frame',page)
         capabilities=self.request('/__codelab__/capabilities')

@@ -7,15 +7,15 @@ const path=require('node:path');
 
 function subject(){
  const requests=[];
- const context={URL,Map,JSON,Error,performance,document:{baseURI:'https://laxtline.github.io/Dev_Spher/'},Unified:{detail:{}},Py:{load:async()=>{},run:async(code,stdin)=>{
+ const context={URL,Map,JSON,Error,performance,document:{baseURI:'https://laxtline.github.io/Pratice-Code/'},Unified:{detail:{}},Py:{load:async()=>{},run:async(code,stdin)=>{
    // Run the exact browser harness in Python to check real function evaluation and output handling.
    const result=spawnSync(process.env.PYTHON||'python',['-I','-c',code],{input:stdin,encoding:'utf8',timeout:10000});
    if(result.error)throw result.error;return {stdout:result.stdout,stderr:result.stderr};
- }},fetch:async url=>{requests.push(String(url));const rel=new URL(url).pathname.replace('/Dev_Spher/','');const file=path.join(__dirname,rel.replace(/^data\//,'data/'));return fs.existsSync(file)?{ok:true,json:async()=>JSON.parse(fs.readFileSync(file,'utf8'))}:{ok:false};}};
+ }},fetch:async url=>{requests.push(String(url));const rel=new URL(url).pathname.replace('/Pratice-Code/','');const file=path.join(__dirname,rel.replace(/^data\//,'data/'));return fs.existsSync(file)?{ok:true,json:async()=>JSON.parse(fs.readFileSync(file,'utf8'))}:{ok:false};}};
  vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/web/browser-api.js','utf8')+'\nthis.subject=BrowserPractice;',context);context.Unified.api=(...args)=>context.subject.api(...args);return {api:context.subject,context,requests};
 }
 test('public catalog and bootstrap contain no personal saved state',async()=>{
- const {api,requests}=subject();const data=await api.api('catalog');assert.ok(data.problems.length>4000);assert.ok(data.resources.length>14000);const boot=await api.api('bootstrap');assert.equal(Object.keys(boot.state.progress).length,0);assert.equal(requests[0],'https://laxtline.github.io/Dev_Spher/data/catalog.json');
+ const {api,requests}=subject();const data=await api.api('catalog');assert.ok(data.problems.length>4000);assert.ok(data.resources.length>14000);const boot=await api.api('bootstrap');assert.equal(Object.keys(boot.state.progress).length,0);assert.equal(requests[0],'https://laxtline.github.io/Pratice-Code/data/catalog.json');
 });
 test('Python function practice accepts correct code and rejects wrong answers with type-aware judging',async()=>{
  const {api,context}=subject();context.Unified.detail={practice:{function:'solve',tests:[{args:[[2,3]],expected:5},{args:[[]],expected:0}]}};
@@ -33,4 +33,34 @@ test('Python class methods, exceptions, custom input and timeouts return honest 
 });
 test('resource PDF links are relative to the repository website',async()=>{
  const {api,context}=subject();context.fetch=async()=>({ok:true,json:async()=>({kind:'pdf',asset:'/assets/imported/book.pdf'})});const doc=await api.api('resource/book');assert.equal(doc.asset,'assets/imported/book.pdf');
+});
+
+test('public Progress links to a portable download inside the deployment',()=>{
+ const fixture=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'pratice-pages-'));
+ try {
+  for(const folder of ['web/studio/assets','web/studio/vendor','web/studio/offline','data/problems','data/resources','studio-private']){
+   fs.mkdirSync(path.join(fixture,folder),{recursive:true});
+  }
+  for(const file of ['build_pages.py','package_offline.py','pages-sw.js','install.py','web/index.html','web/unified.js','web/browser-api.js','web/studio/manifest.webmanifest','web/studio/CodeLab-Offline.html','web/studio/update.html']){
+   fs.copyFileSync(path.join(__dirname,file),path.join(fixture,file));
+  }
+  fs.writeFileSync(path.join(fixture,'data/catalog.json'),'{"problems":[],"resources":[]}');
+  fs.writeFileSync(path.join(fixture,'data/user-state.json'),'{}');
+  fs.writeFileSync(path.join(fixture,'studio-private/progress.json'),'{}');
+  fs.writeFileSync(path.join(fixture,'practice.json'),'[]');
+  const python=process.env.PYTHON||'python';
+  const build=spawnSync(python,['-B',path.join(fixture,'build_pages.py')],{encoding:'utf8',timeout:10000});
+  assert.equal(build.status,0,build.stderr);
+  const script=fs.readFileSync(path.join(fixture,'dist/unified.js'),'utf8');
+  const href=script.match(/href="([^"]+)" download>Download offline website/)[1];
+  const url=new URL(href,'https://example.test/Pratice-Code/');
+  assert.equal(url.pathname,'/Pratice-Code/downloads/Pratice-Code-Offline.zip');
+  const archive=path.join(fixture,'dist',url.pathname.slice('/Pratice-Code/'.length));
+  const inventory=spawnSync(python,['-m','zipfile','-l',archive],{encoding:'utf8',timeout:10000});
+  assert.equal(inventory.status,0,inventory.stderr);
+  assert.match(inventory.stdout,/Pratice-Code-Offline\/install\.py/);
+  assert.doesNotMatch(inventory.stdout,/studio-private|user-state\.json/);
+ } finally {
+  fs.rmSync(fixture,{recursive:true});
+ }
 });

@@ -1,0 +1,212 @@
+[
+  {
+    "url": "https://leetcode.com/problemset/",
+    "status": "unavailable",
+    "reason": "HTTP Error 403: Forbidden"
+  },
+  {
+    "url": "https://www.geeksforgeeks.org/python/python-exercises-practice-questions-and-solutions/",
+    "status": "ok",
+    "bytes_read": 238732
+  },
+  {
+    "url": "https://www.geeksforgeeks.org/python/programs-printing-pyramid-patterns-python/",
+    "status": "ok",
+    "bytes_read": 300916
+  },
+  {
+    "url": "https://www.hackerrank.com/domains/python",
+    "status": "ok",
+    "bytes_read": 714332
+  },
+  {
+    "url": "https://pynative.com/python-exercises-with-solutions/",
+    "status": "ok",
+    "bytes_read": 225224
+  },
+  {
+    "url": "https://pynative.com/cpp-exercises/",
+    "status": "ok",
+    "bytes_read": 184149
+  },
+  {
+    "url": "https://pynative.com/java-exercises/",
+    "status": "ok",
+    "bytes_read": 201682
+  },
+  {
+    "url": "https://pynative.com/c-programming-exercises/",
+    "status": "ok",
+    "bytes_read": 185872
+  },
+  {
+    "url": "https://pynative.com/csharp-exercises/",
+    "status": "ok",
+    "bytes_read": 207346
+  },
+  {
+    "url": "https://pynative.com/python-if-else-and-for-loop-exercise-with-solutions/",
+    "status": "ok",
+    "bytes_read": 341251
+  },
+  {
+    "url": "https://pynative.com/python-basic-exercise-for-beginners/",
+    "status": "ok",
+    "bytes_read": 342712
+  },
+  {
+    "url": "https://pynative.com/intermediate-python-exercises/",
+    "status": "ok",
+    "bytes_read": 478901
+  },
+  {
+    "url": "https://pynative.com/python-input-and-output-exercise/",
+    "status": "ok",
+    "bytes_read": 265442
+  },
+  {
+    "url": "https://pynative.com/python-functions-exercise-with-solutions/",
+    "status": "ok",
+    "bytes_read": 260706
+  },
+  {
+    "url": "https://pynative.com/python-string-exercise/",
+    "status": "ok",
+    "bytes_read": 325203
+  },
+  {
+    "url": "https://pynative.com/python-list-exercise-with-solutions/",
+    "status": "ok",
+    "bytes_read": 359085
+  },
+  {
+    "url": "https://pynative.com/python-dictionary-exercise-with-solutions/",
+    "status": "ok",
+    "bytes_read": 347414
+  },
+  {
+    "url": "https://pynative.com/python-set-exercise-with-solutions/",
+    "status": "ok",
+    "bytes_read": 311680
+  },
+  {
+    "url": "https://pynative.com/python-tuple-exercise-with-solutions/",
+    "status": "ok",
+    "bytes_read": 429957
+  },
+  {
+    "url": "https://pynative.com/python-data-structure-exercise-for-beginners/",
+    "status": "ok",
+    "bytes_read": 415079
+  },
+  {
+    "url": "https://pynative.com/python-comprehensions-exercises/",
+    "status": "ok",
+    "bytes_read": 319778
+  },
+  {
+    "url": "https://pynative.com/python-collections-module-exercises/",
+    "status": "ok",
+    "bytes_read": 321067
+  },
+  {
+    "url": "https://pynative.com/python-date-and-time-exercise/",
+    "status": "ok",
+    "bytes_read": 317316
+  },
+  {
+    "url": "https://pynative.com/python-object-oriented-programming-oop-exercise/",
+    "status": "ok",
+    "bytes_read": 443779
+  },
+  {
+    "url": "https://pynative.com/python-exception-handling-exercises/",
+    "status": "ok",
+    "bytes_read": 299476
+  },
+  {
+    "url": "https://pynative.com/python-math-statistics-exercises/",
+    "status": "ok",
+    "bytes_read": 390033
+  },
+  {
+    "url": "https://pynative.com/python-file-handling-exercises/",
+    "status": "ok",
+    "bytes_read": 320977
+  },
+  {
+    "url": "https://pynative.com/python-os-sys-module-exercises/",
+    "status": "ok",
+    "bytes_read": 315307
+  },
+  {
+    "url": "https://pynative.com/python-regex-exercises/",
+    "status": "ok",
+    "bytes_read": 336988
+  },
+  {
+    "url": "https://pynative.com/python-iterators-generators-exercises/",
+    "status": "ok",
+    "bytes_read": 333160
+  },
+  {
+    "url": "https://pynative.com/python-lambda-functional-programming-exercises/",
+    "status": "ok",
+    "bytes_read": 295748
+  },
+  {
+    "url": "https://pynative.com/python-itertools-functools-exercises/",
+    "status": "ok",
+    "bytes_read": 330700
+  },
+  {
+    "url": "https://pynative.com/python-random-number-generation-exercise-questions-and-challenge/",
+    "status": "ok",
+    "bytes_read": 236515
+  },
+  {
+    "url": "https://pynative.com/python-pandas-exercise/",
+    "status": "ok",
+    "bytes_read": 226308
+  },
+  {
+    "url": "https://pynative.com/python-numpy-exercise/",
+    "status": "ok",
+    "bytes_read": 397160
+  },
+  {
+    "url": "https://pynative.com/python-matplotlib-exercise/",
+    "status": "ok",
+    "bytes_read": 232220
+  },
+  {
+    "url": "https://pynative.com/python-database-programming-exercise-with-solution/",
+    "status": "ok",
+    "bytes_read": 289719
+  },
+  {
+    "url": "https://pynative.com/python-json-exercise/",
+    "status": "ok",
+    "bytes_read": 213035
+  },
+  {
+    "url": "https://www.hackerrank.com/rest/contests/master/tracks/python/challenges?offset=0&limit=50",
+    "status": "ok",
+    "bytes_read": 217661
+  },
+  {
+    "url": "https://www.hackerrank.com/rest/contests/master/tracks/python/challenges?offset=50&limit=50",
+    "status": "ok",
+    "bytes_read": 114971
+  },
+  {
+    "url": "https://www.hackerrank.com/rest/contests/master/tracks/python/challenges?offset=100&limit=50",
+    "status": "ok",
+    "bytes_read": 21714
+  },
+  {
+    "url": "https://leetcode.com/sitemap.xml",
+    "status": "unavailable",
+    "reason": "HTTP Error 403: Forbidden"
+  }
+]

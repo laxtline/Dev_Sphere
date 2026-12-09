@@ -1,0 +1,421 @@
+PYDSA-106 | Growing left triangle | arguments [5]
+*
+**
+***
+****
+*****
+
+PYDSA-107 | Shrinking left triangle | arguments [5]
+*****
+****
+***
+**
+*
+
+PYDSA-108 | Right-aligned growing triangle | arguments [5]
+    *
+   **
+  ***
+ ****
+*****
+
+PYDSA-109 | Centered solid pyramid | arguments [5]
+    *
+   ***
+  *****
+ *******
+*********
+
+PYDSA-110 | Inverted centered pyramid | arguments [5]
+*********
+ *******
+  *****
+   ***
+    *
+
+PYDSA-111 | Hollow centered pyramid | arguments [5]
+    *
+   * *
+  *   *
+ *     *
+*********
+
+PYDSA-112 | Solid star diamond | arguments [5]
+    *
+   ***
+  *****
+ *******
+*********
+ *******
+  *****
+   ***
+    *
+
+PYDSA-113 | Hollow star diamond | arguments [5]
+    *
+   * *
+  *   *
+ *     *
+*       *
+ *     *
+  *   *
+   * *
+    *
+
+PYDSA-117 | Star butterfly | arguments [5]
+*        *
+**      **
+***    ***
+****  ****
+**********
+****  ****
+***    ***
+**      **
+*        *
+
+PYDSA-118 | Solid star hourglass | arguments [5]
+*********
+ *******
+  *****
+   ***
+    *
+   ***
+  *****
+ *******
+*********
+
+PYDSA-121 | Solid star square | arguments [5]
+*****
+*****
+*****
+*****
+*****
+
+PYDSA-122 | Hollow star square | arguments [5]
+*****
+*   *
+*   *
+*   *
+*****
+
+PYDSA-123 | Solid star rectangle | arguments [5, 9]
+*********
+*********
+*********
+*********
+*********
+
+PYDSA-124 | Hollow star rectangle | arguments [5, 9]
+*********
+*       *
+*       *
+*       *
+*********
+
+PYDSA-125 | Hollow growing left triangle | arguments [5]
+*
+**
+* *
+*  *
+*****
+
+PYDSA-126 | Hollow shrinking left triangle | arguments [5]
+*****
+*  *
+* *
+**
+*
+
+PYDSA-127 | Hollow growing right triangle | arguments [5]
+    *
+   **
+  * *
+ *  *
+*****
+
+PYDSA-128 | Solid shrinking right triangle | arguments [5]
+*****
+ ****
+  ***
+   **
+    *
+
+PYDSA-129 | Hollow shrinking right triangle | arguments [5]
+*****
+ *  *
+  * *
+   **
+    *
+
+PYDSA-130 | Solid slanted rhombus | arguments [5]
+    *****
+   *****
+  *****
+ *****
+*****
+
+PYDSA-131 | Hollow slanted rhombus | arguments [5]
+    *****
+   *   *
+  *   *
+ *   *
+*****
+
+PYDSA-132 | Oppositely slanted rhombus | arguments [5]
+*****
+ *****
+  *****
+   *****
+    *****
+
+PYDSA-133 | Hollow star hourglass | arguments [5]
+*********
+ *     *
+  *   *
+   * *
+    *
+   * *
+  *   *
+ *     *
+*********
+
+PYDSA-134 | Plus sign | arguments [5]
+    *
+    *
+    *
+    *
+*********
+    *
+    *
+    *
+    *
+
+PYDSA-135 | X sign | arguments [5]
+*   *
+ * *
+  *
+ * *
+*   *
+
+PYDSA-136 | Descending diagonal | arguments [5]
+*
+ *
+  *
+   *
+    *
+
+PYDSA-137 | Ascending diagonal | arguments [5]
+    *
+   *
+  *
+ *
+*
+
+PYDSA-138 | Block letter Z | arguments [5]
+*****
+   *
+  *
+ *
+*****
+
+PYDSA-139 | Block letter N | arguments [5]
+*   *
+**  *
+* * *
+*  **
+*   *
+
+PYDSA-140 | Block letter H | arguments [5]
+*   *
+*   *
+*****
+*   *
+*   *
+
+PYDSA-141 | Block letter I | arguments [5]
+*****
+  *
+  *
+  *
+*****
+
+PYDSA-142 | Block letter T | arguments [5]
+*****
+  *
+  *
+  *
+  *
+
+PYDSA-143 | Block letter L | arguments [5]
+*
+*
+*
+*
+*****
+
+PYDSA-144 | Block letter U | arguments [5]
+*   *
+*   *
+*   *
+*   *
+*****
+
+PYDSA-145 | Block letter V | arguments [5]
+*       *
+ *     *
+  *   *
+   * *
+    *
+
+PYDSA-146 | Open-bottom triangular roof | arguments [5]
+    *
+   * *
+  *   *
+ *     *
+*       *
+
+PYDSA-147 | Block letter W | arguments [5]
+*       *       *
+ *     * *     *
+  *   *   *   *
+   * *     * *
+    *       *
+
+PYDSA-148 | Block letter M | arguments [5]
+*       *
+**     **
+* *   * *
+*  * *  *
+*   *   *
+
+PYDSA-149 | Filled integer-grid circle | arguments [5]
+     *
+  *******
+ *********
+ *********
+ *********
+***********
+ *********
+ *********
+ *********
+  *******
+     *
+
+PYDSA-150 | Boundary of an integer-grid circle | arguments [5]
+     *
+  *** ***
+ *       *
+ *       *
+ *       *
+*         *
+ *       *
+ *       *
+ *       *
+  *** ***
+     *
+
+PYDSA-151 | Solid left half diamond | arguments [5]
+*
+**
+***
+****
+*****
+****
+***
+**
+*
+
+PYDSA-152 | Hollow left half diamond | arguments [5]
+*
+**
+* *
+*  *
+*   *
+*  *
+* *
+**
+*
+
+PYDSA-153 | Solid right half diamond | arguments [5]
+    *
+   **
+  ***
+ ****
+*****
+ ****
+  ***
+   **
+    *
+
+PYDSA-154 | Hollow right half diamond | arguments [5]
+    *
+   **
+  * *
+ *  *
+*   *
+ *  *
+  * *
+   **
+    *
+
+PYDSA-155 | Right arrow outline | arguments [5]
+    *
+     *
+      *
+       *
+*********
+       *
+      *
+     *
+    *
+
+PYDSA-156 | Left arrow outline | arguments [5]
+    *
+   *
+  *
+ *
+*********
+ *
+  *
+   *
+    *
+
+PYDSA-157 | Filled upward arrow | arguments [5]
+    *
+   ***
+  *****
+ *******
+*********
+    *
+    *
+    *
+    *
+
+PYDSA-158 | Filled downward arrow | arguments [5]
+    *
+    *
+    *
+    *
+*********
+ *******
+  *****
+   ***
+    *
+
+PYDSA-159 | Star checkerboard | arguments [5]
+* * *
+ * *
+* * *
+ * *
+* * *
+
+PYDSA-160 | Eight-spoke star | arguments [5]
+*   *   *
+ *  *  *
+  * * *
+   ***
+*********
+   ***
+  * * *
+ *  *  *
+*   *   *

@@ -1,0 +1,18 @@
+{
+  "source": "Python_Placement_Questions_Suryakanta.pdf",
+  "source_sha256": "b5b63fe971034f4dd347b5dfb4fe6903573939dfeaf2cf9a111de1882013d538",
+  "copied_pdf_sha256": "b5b63fe971034f4dd347b5dfb4fe6903573939dfeaf2cf9a111de1882013d538",
+  "pages": 65,
+  "extracted_questions": 244,
+  "coding": 181,
+  "theory": 63,
+  "ids_contiguous_1_through_244": true,
+  "all_have_prompts_and_answers": true,
+  "code_executed": false,
+  "answers_independently_verified": false,
+  "visual_spot_checks": [
+    "PDF page 5 (coding and code blocks)",
+    "PDF page 57 (theory)"
+  ],
+  "note": "Text is extracted using font-aware lines; the original PDF and complete page text are included to preserve context and formatting."
+}

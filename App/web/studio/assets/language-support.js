@@ -1,7 +1,7 @@
 /* Workspace and language execution shared by the desktop, website and portable HTML. */
 'use strict';
 const LanguageLab={
-  version:'1.4.0',files:[],active:'',controllers:new Set(),jobs:new Set(),compilerPromise:null,
+  version:'1.4.0',files:[],active:'',jobs:new Set(),
   languages:{
     python:{label:'Python',ext:'py',service:'Python',sample:'print("Hello, Python!")\n'},
     javascript:{label:'JavaScript',ext:'js',service:'JavaScript',sample:'console.log("Hello, JavaScript!");\n'},
@@ -35,40 +35,16 @@ const LanguageLab={
     sql:{label:'SQL · SQLite',ext:'sql'},mongodb:{label:'MongoDB · in-memory queries',ext:'mongo'},html:{label:'HTML / CSS / JavaScript',ext:'html'}
   },
   detect(path){const ext=path.split('.').pop().toLowerCase();return ({mjs:'javascript',cjs:'javascript',mts:'typescript',cts:'typescript',h:'c',hpp:'cpp',cc:'cpp',cxx:'cpp',htm:'html',css:'html',json:'json',ex:'elixir',sc:'scala',bash:'bash',p:'pascal',cl:'lisp',mli:'ocaml',vim:'vim'})[ext]||Object.keys(this.languages).find(k=>this.languages[k].ext===ext)||null;},
-  async compilers(){
-    if(!this.compilerPromise)this.compilerPromise=fetch('https://wandbox.org/api/list.json',{signal:AbortSignal.timeout(15000)}).then(async r=>{if(!r.ok)throw Error('Online compiler catalog: HTTP '+r.status);return r.json();}).catch(e=>{this.compilerPromise=null;throw e;});
-    return this.compilerPromise;
-  },
-  chooseCompiler(language,catalog){
-    const spec=this.languages[language];if(!spec)throw Error('Unsupported language: '+language);
-    const rows=catalog.filter(c=>c.language===spec.service);
-    const stable=rows.filter(c=>!/head|experimental/i.test(c.name+' '+c.version));
-    const preferred=window.CODELAB_COMPILER_PREFERENCES?.[language];
-    const chosen=rows.find(c=>c.name===preferred)||(language==='csharp'?stable.find(c=>c.name.startsWith('mono-')):null)||stable[0]||rows[0];
-    if(!chosen)throw Error(spec.label+' is currently unavailable on the online compiler.');return chosen;
-  },
-  async remote(language,code,stdin,files=[]){
-    if(window.CODELAB_LANGUAGE_AVAILABILITY?.[language]===false)throw Error(this.languages[language].label+' runtime is temporarily unavailable on the compiler service. Your file can still be edited and saved.');
-    if(!navigator.onLine)throw Error(this.languages[language].label+' needs an internet connection or a matching local compiler. Python, JavaScript, TypeScript, SQL and web previews can run offline.');
-    const controller=new AbortController();this.controllers.add(controller);const timer=setTimeout(()=>controller.abort(),45000);
-    try{
-      const compiler=this.chooseCompiler(language,await this.compilers());
-      const body={compiler:compiler.name,code,stdin,save:false};
-      const related=files.filter(f=>language==='cpp'?/\.(c|cc|cpp|cxx|h|hpp)$/i.test(f.path):this.detect(f.path)===language);
-      if(related.length)body.codes=related.map(f=>({file:f.path,code:f.code}));
-      if(language==='java'){
-        const entry=/\bpublic\s+(?:final\s+|abstract\s+)?class\s+(\w+)/.exec(code)?.[1]||/\bclass\s+(\w+)/.exec(code)?.[1]||'Main';
-        const pkg=/^\s*package\s+([\w.]+)\s*;/m.exec(code)?.[1];
-        if(entry!=='prog'||pkg){body.code='class prog { public static void main(String[] args) throws Exception { '+(pkg?pkg+'.':'')+entry+'.main(args); } }';body.codes=[{file:(pkg?pkg.replaceAll('.','/')+'/':'')+entry+'.java',code},...(body.codes||[])];}
-      }
-      const response=await fetch('https://wandbox.org/api/compile.json',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
-      if(response.status===429)throw Error('The online compiler is busy. Please wait a minute before running again. Your code is saved.');
-      if(!response.ok)throw Error('Online compiler returned HTTP '+response.status+'. Retry or use a local compiler.');
-      const result=await response.json();if(result.error)throw Error(result.error);
-      const exitCode=Number(result.status||0),compileError=!!exitCode&&!!result.compiler_error&&!result.program_output&&!result.program_error;
-      return {stdout:result.program_output||'',stderr:[result.compiler_error,result.program_error,result.signal?`Signal: ${result.signal}`:''].filter(Boolean).join('\n'),exitCode,compileError,engine:compiler.name};
-    }catch(e){if(e.name==='AbortError')throw Error('Execution stopped or the online compiler timed out.');throw e;}
-    finally{clearTimeout(timer);this.controllers.delete(controller);}
+  bundled:['python','javascript','typescript','sql','mongodb','html'],
+  async local(language,code,stdin,filename='',files=[]){
+    const caps=await LocalBridge.load();
+    if(!caps?.languages.includes(language)){
+      throw Error((this.languages[language]?.label||language)+' execution needs a matching local runtime. You can still edit and save this language.');
+    }
+    const result=await LocalBridge.request('run',{language,code,stdin,
+      filename:filename||'Main.'+this.languages[language].ext,files,timeout:Math.max(.1,Math.min(15,SETTINGS.timeout||5))});
+    if(result.status==='timeout')throw {kind:'tle',message:'Time limit exceeded.'};
+    return {...result,compileError:result.status==='compile-error',engine:'Local runtime'};
   },
   async source(name){
     const key={typescript:'CODELAB_TYPESCRIPT_SOURCE',typescriptLibs:'CODELAB_TYPESCRIPT_LIBS',worker:'CODELAB_LAB_WORKER_SOURCE',mingo:'CODELAB_MINGO_SOURCE'}[name];
@@ -95,10 +71,7 @@ const LanguageLab={
     if(['javascript','typescript','mongodb'].includes(language))result=await this.worker(language,code,stdin,filename||'main.'+this.languages[language].ext,files);
     else if(language==='python'){await Py.load();result=await Py.run(files.length?this.pythonProgram(code,filename||'main.py',files):code,stdin,Math.max(1,SETTINGS.timeout||5)*1000);}
     else if(language==='sql'){await SqlRun.load();SqlRun.resetDb();try{result={stdout:SqlRun.fmtTable(SqlRun.db.exec(code)),stderr:'',exitCode:0};}catch(e){result={stdout:'',stderr:'SQL Error: '+e.message,exitCode:1};}}
-    else{
-      const caps=await LocalBridge.load();
-      result=caps?.languages.includes(language)?await LocalBridge.request('run',{language,code,stdin,timeout:Math.max(.1,Math.min(15,SETTINGS.timeout||5))}):await this.remote(language,code,stdin,files);
-    }
+    else result=await this.local(language,code,stdin,filename,files);
     return {...result,time:performance.now()-started};
   },
   showOutput(result,finished=true){
@@ -107,7 +80,7 @@ const LanguageLab={
     if(finished){const failed=result.compileError||(result.exitCode!==undefined?result.exitCode!==0:!!result.stderr?.trim());const meta=document.createElement('div');meta.className='meta';meta.textContent=(failed?'Finished with errors':'Finished')+' · '+Math.round(result.time||0)+' ms'+(result.engine?' · '+result.engine:'');output.append(meta);document.getElementById('pg-status-lbl').textContent=failed?'Errors':'Finished';}
     Playground.lastOutput=(result.stdout||'')+(result.stderr?(result.stdout?'\n':'')+result.stderr:'');
   },
-  stop(){for(const job of [...this.jobs])job.cancel();for(const controller of this.controllers)controller.abort();if(Py.pending){Py.stop();Py.load();}},
+  stop(){for(const job of [...this.jobs])job.cancel();if(Py.pending){Py.stop();Py.load();}},
   pythonProgram(code,filename,files){
     const payload=JSON.stringify({code,filename,files});
     return `import json as __lab_json, pathlib as __lab_path, tempfile as __lab_temp, os as __lab_os, sys as __lab_sys
@@ -179,7 +152,28 @@ with __lab_temp.TemporaryDirectory(prefix='coding-lab-') as __lab_directory:
     Object.entries(this.languages).forEach(([id,spec])=>{if(spec.sample&&!PG_TEMPLATES[id])PG_TEMPLATES[id]=spec.sample;});
     PG_TEMPLATES.mongodb='// MongoDB-style queries execute against in-memory collections.\n// Default employees data is provided; Input can replace it with JSON collections.\ndb.employees.find({department: "Engineering"}, {name: 1, salary: 1, _id: 0}).sort({salary: -1});\n';
     const oldMap=Editor.langMap;Editor.langMap=lang=>({csharp:'csharp',typescript:'typescript',go:'go',rust:'rust',ruby:'ruby',php:'php',bash:'shell',r:'r',mongodb:'javascript',lisp:'scheme',ocaml:'fsharp'})[lang]||(oldMap(lang)==='plaintext'?lang:oldMap(lang));
-    const select=document.getElementById('pg-lang');for(const [id,spec] of Object.entries(this.languages)){let option=[...select.options].find(o=>o.value===id);if(!option){option=document.createElement('option');option.value=id;select.append(option);}const unavailable=window.CODELAB_LANGUAGE_AVAILABILITY?.[id]===false;option.disabled=unavailable;option.textContent=spec.label+(unavailable?' · runtime unavailable':!['python','javascript','typescript','sql','mongodb','html'].includes(id)?' · online / local compiler':'');}
+    const select=document.getElementById('pg-lang');
+    for(const [id,spec] of Object.entries(this.languages)){
+      let option=[...select.options].find(item=>item.value===id);
+      if(!option){option=document.createElement('option');option.value=id;select.append(option);}
+      option.disabled=false;
+      option.textContent=spec.label;
+    }
+    LocalBridge.load().then(capabilities=>{
+      const languages=capabilities?.languages||[];
+      for(const option of select.options){
+        if(this.bundled.includes(option.value))continue;
+        const label=this.languages[option.value]?.label||option.textContent;
+        const available=languages.includes(option.value);
+        option.textContent=label+(available?' (local)':' (runtime needed)');
+      }
+      for(const option of document.querySelectorAll('#lang-select option')){
+        if(['c','cpp','java'].includes(option.value)){
+          option.disabled=false;
+          option.title=languages.includes(option.value)?'Runs with the local compiler.':'Install a matching local compiler to run this language.';
+        }
+      }
+    });
     const style=document.createElement('style');style.textContent='#view-playground{grid-template-rows:auto minmax(0,1fr)}#lab-chrome{grid-column:1/-1;grid-row:1}#view-playground>.pg-editor-col{grid-column:1;grid-row:2}#view-playground>.col-resizer{grid-column:2;grid-row:2}#pg-io-side,#pg-preview-side{grid-column:3;grid-row:2}#lab-chrome{flex:0 0 100%;min-width:0;background:var(--bg-secondary);border-bottom:1px solid var(--border)}.lab-tools{display:flex;gap:8px;align-items:center;padding:8px;flex-wrap:wrap}.lab-tools label{cursor:pointer}#lab-file-status{color:var(--text-secondary);font-size:12px}#lab-workspace{display:flex;border-top:1px solid var(--border)}#lab-workspace[hidden]{display:none}#lab-files{flex:0 0 190px;max-height:150px;overflow:auto;border-right:1px solid var(--border);padding:5px}#lab-files button{display:block;text-align:left;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#lab-tabs{display:flex;align-items:flex-start;gap:2px;overflow:auto;padding:5px;min-width:0}#lab-files button,#lab-tabs button{border:0;background:transparent;color:var(--text-secondary);padding:7px 10px;cursor:pointer}#lab-files button.active,#lab-tabs button.active{color:var(--text-primary);background:var(--bg-tertiary);border-bottom:2px solid var(--accent)}@media(max-width:900px){#view-playground.active{grid-template-columns:1fr;grid-template-rows:auto minmax(320px,1fr) minmax(220px,.6fr)}#view-playground>.pg-editor-col{grid-column:1;grid-row:2}#pg-io-side,#pg-preview-side{grid-column:1;grid-row:3}#view-playground>.col-resizer{display:none}}';document.head.append(style);
     const chrome=document.createElement('section');chrome.id='lab-chrome';chrome.innerHTML='<div class="lab-tools"><button class="tb-btn" id="lab-new">New file</button><label class="tb-btn">Open files<input id="lab-open" type="file" multiple hidden></label><label class="tb-btn">Open folder<input id="lab-folder" type="file" webkitdirectory multiple hidden></label><button class="tb-btn" id="lab-save">Save / download active file</button><span id="lab-file-status">Untitled · changes save automatically</span></div><div id="lab-workspace" hidden><nav id="lab-files" aria-label="Workspace files"></nav><nav id="lab-tabs" aria-label="Open file tabs"></nav></div>';
     document.getElementById('view-playground').prepend(chrome);document.getElementById('lab-new').onclick=()=>this.newFile();document.getElementById('lab-open').onchange=e=>this.importFiles(e.target);document.getElementById('lab-folder').onchange=e=>this.importFiles(e.target);document.getElementById('lab-save').onclick=()=>this.downloadActive();
@@ -189,8 +183,7 @@ with __lab_temp.TemporaryDirectory(prefix='coding-lab-') as __lab_directory:
     Playground.buildSrcDoc=()=>this.buildWeb();EditorTools.importCurrent=input=>this.importFiles(input);EditorTools.stop=()=>{this.stop();Toast.show('Execution stopped.','info');};EditorTools.exportCurrentOriginal=EditorTools.exportCurrent.bind(EditorTools);EditorTools.exportCurrent=()=>this.downloadActive();
     const consoleBox=document.createElement('pre');consoleBox.id='lab-web-console';consoleBox.style.cssText='height:100px;min-height:60px;overflow:auto;white-space:pre-wrap;padding:10px;border-top:1px solid var(--border);margin:0;font:12px/1.5 monospace;';consoleBox.textContent='Web console';document.getElementById('pg-preview-side').append(consoleBox);
     window.addEventListener('message',event=>{const frame=document.getElementById('pg-preview');if(event.source!==frame?.contentWindow||event.data?.type!=='codelab-web-output'||event.data.token!==this.previewToken)return;if(consoleBox.textContent.startsWith('Web console'))consoleBox.textContent='';consoleBox.textContent=(consoleBox.textContent+'['+event.data.kind+'] '+String(event.data.text)+'\n').slice(-131072);});
-    const busy=ProgressBackup.busy.bind(ProgressBackup);ProgressBackup.busy=()=>busy()||!!this.jobs.size||!!this.controllers.size;
-    Cloud.runWandbox=(lang,code,stdin)=>this.remote(lang,code,stdin);
+    const busy=ProgressBackup.busy.bind(ProgressBackup);ProgressBackup.busy=()=>busy()||!!this.jobs.size;
     Cloud.run=(lang,code,stdin)=>this.execute(lang,code,stdin);
     JsRun.run=(code,stdin)=>this.worker('javascript',code,stdin,'main.js');JsRun.stop=()=>this.stop();
     Playground.run=async()=>{

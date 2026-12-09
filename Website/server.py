@@ -114,8 +114,15 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Cache-Control','no-store')
-        # The integrated editor uses its original inline scripts, WebAssembly and workers.
-        self.send_header('Content-Security-Policy',"frame-ancestors 'self'" if urlsplit(self.path).path.startswith('/studio/') else "frame-ancestors 'none'")
+        # The editor and runtimes use inline scripts, WebAssembly and local workers.
+        ancestors="'self'" if urlsplit(self.path).path.startswith('/studio/') else "'none'"
+        self.send_header('Content-Security-Policy',
+            "default-src 'self'; connect-src 'self' blob: data:; "
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; "
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+            "font-src 'self' data:; worker-src 'self' blob:; frame-src 'self' blob: data:; "
+            "media-src 'self' blob: data:; object-src 'none'; base-uri 'self'; "
+            f"frame-ancestors {ancestors}")
         super().end_headers()
     def allowed(self):
         host=self.headers.get('Host','')

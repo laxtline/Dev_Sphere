@@ -4,11 +4,11 @@ One offline website for learning, coding, practice, assessments and your complet
 
 ## Open it
 
-**Live website:** [Open Pratice Code](https://laxtline.github.io/Dev_Spher/). Python, JavaScript, SQL, web previews, lessons, exams and the study library run in your browser. Progress, notes and code stay in that browser; use **Progress → Back up all progress** to move them to another device. C/C++ and Java require the offline app and an installed compiler/JDK.
+**Live website:** [Open Pratice Code](https://laxtline.github.io/Dev_Sphere/). Python, JavaScript, SQL, web previews, lessons, exams and the study library run in your browser. Progress, notes and code stay in that browser; use **Progress → Back up all progress** to move them to another device. C/C++ and Java require the offline app and an installed compiler/JDK.
 
-**Windows installer (v1.4.0):** [Download Pratice-Code-Setup.exe](https://github.com/laxtline/Dev_Spher/releases/download/v1.4.0/Pratice-Code-Setup.exe). [All downloads and checksums](https://github.com/laxtline/Dev_Spher/releases/latest).
+**Windows installer (v1.4.0):** [Download Pratice-Code-Setup.exe](https://github.com/laxtline/Dev_Sphere/releases/download/v1.4.0/Pratice-Code-Setup.exe). [All downloads and checksums](https://github.com/laxtline/Dev_Sphere/releases/latest).
 
-**Windows desktop app:** download **Pratice-Code-Setup.exe** from [Releases](https://github.com/laxtline/Dev_Spher/releases). Run it, choose an install folder, then open the **Pratice Code** shortcut. It opens in its own application window, including coding, courses, exams, books and Level wise. The installer bundles Python, the Microsoft WebView2 fixed rendering runtime and the complete study collection; no separate Python, browser, Node.js or runtime download is needed. The installed app works without internet. The Windows portable build opens through **Pratice Code.exe** in the same way.
+**Windows desktop app:** download **Pratice-Code-Setup.exe** from [Releases](https://github.com/laxtline/Dev_Sphere/releases). Run it, choose an install folder, then open the **Pratice Code** shortcut. It opens in its own application window, including coding, courses, exams, books and Level wise. The installer bundles Python, the Microsoft WebView2 fixed rendering runtime and the complete study collection; no separate Python, browser, Node.js or runtime download is needed. The installed app works without internet. The Windows portable build opens through **Pratice Code.exe** in the same way.
 
 Double-click **Install and Start.cmd** (or **Start Pratice Code.cmd** after the first check). Open **http://127.0.0.1:8787/**. Keep the complete project folder together. Python 3.10+ is required; Node.js, npm and an internet connection are not required. **Stop Pratice Code.cmd** stops the local website.
 
@@ -30,7 +30,7 @@ The main website uses one document and the same editor/learning engines. It does
 
 Open a reference question to read it, inspect solutions, edit your draft, keep notes and run code in the same page. The 22 existing local function suites support Python and JavaScript. The 160 original Python-pack exercises add 489 explicit test cases, with starter code, reference solutions and browser/local checking. Supplied-PDF answers are preserved without claiming independent verification. Other reference entries support custom function arguments and self-assessed progress. A reference implementation alone does not establish an automatically judged exercise. Local suites do not submit to an external platform or test every possible input.
 
-Questions with a matching original input/output exercise show **Open input/output exercise** in the reader. The retained native exercise engine, exam sessions, scores and reference answers work as before. C/C++ and Java use an installed local compiler/JDK; missing compilers are labeled. This edition never sends code to a cloud compiler. External reference links are optional online sources.
+Questions with a matching original input/output exercise show **Open input/output exercise** in the reader. The retained native exercise engine, exam sessions, scores and reference answers work as before. This local Windows folder includes C/C++ and Java toolchains. The language menu labels any other runtime that needs local setup. This edition never sends code to a cloud compiler. External reference links are optional online sources.
 
 ## Saved work
 

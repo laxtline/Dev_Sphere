@@ -13,7 +13,7 @@ using Microsoft.Web.WebView2.WinForms;
 
 [assembly: AssemblyTitle("Pratice Code")]
 [assembly: AssemblyDescription("Offline desktop study application")]
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")]
 internal static class Launcher {
     internal static string Root=AppDomain.CurrentDomain.BaseDirectory;

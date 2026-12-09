@@ -1,0 +1,905 @@
+[
+  {
+    "id": "PYDSA-106",
+    "title": "Growing left triangle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*",
+      "**",
+      "***",
+      "****",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-107",
+    "title": "Shrinking left triangle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*****",
+      "****",
+      "***",
+      "**",
+      "*"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-108",
+    "title": "Right-aligned growing triangle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   **",
+      "  ***",
+      " ****",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-109",
+    "title": "Centered solid pyramid",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   ***",
+      "  *****",
+      " *******",
+      "*********"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-110",
+    "title": "Inverted centered pyramid",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*********",
+      " *******",
+      "  *****",
+      "   ***",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-111",
+    "title": "Hollow centered pyramid",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   * *",
+      "  *   *",
+      " *     *",
+      "*********"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-112",
+    "title": "Solid star diamond",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   ***",
+      "  *****",
+      " *******",
+      "*********",
+      " *******",
+      "  *****",
+      "   ***",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-113",
+    "title": "Hollow star diamond",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   * *",
+      "  *   *",
+      " *     *",
+      "*       *",
+      " *     *",
+      "  *   *",
+      "   * *",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-114",
+    "title": "Number staircase",
+    "args": [
+      5
+    ],
+    "lines": [
+      "1",
+      "1 2",
+      "1 2 3",
+      "1 2 3 4",
+      "1 2 3 4 5"
+    ],
+    "star_pattern": false
+  },
+  {
+    "id": "PYDSA-115",
+    "title": "Continuous number triangle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "1",
+      "2 3",
+      "4 5 6",
+      "7 8 9 10",
+      "11 12 13 14 15"
+    ],
+    "star_pattern": false
+  },
+  {
+    "id": "PYDSA-116",
+    "title": "Pascal coefficient rows",
+    "args": [
+      5
+    ],
+    "lines": [
+      "1",
+      "1 1",
+      "1 2 1",
+      "1 3 3 1",
+      "1 4 6 4 1"
+    ],
+    "star_pattern": false
+  },
+  {
+    "id": "PYDSA-117",
+    "title": "Star butterfly",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*        *",
+      "**      **",
+      "***    ***",
+      "****  ****",
+      "**********",
+      "****  ****",
+      "***    ***",
+      "**      **",
+      "*        *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-118",
+    "title": "Solid star hourglass",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*********",
+      " *******",
+      "  *****",
+      "   ***",
+      "    *",
+      "   ***",
+      "  *****",
+      " *******",
+      "*********"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-119",
+    "title": "Alternating binary triangle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "1",
+      "0 1",
+      "1 0 1",
+      "0 1 0 1",
+      "1 0 1 0 1"
+    ],
+    "star_pattern": false
+  },
+  {
+    "id": "PYDSA-120",
+    "title": "Concentric numbered square",
+    "args": [
+      5
+    ],
+    "lines": [
+      "5 5 5 5 5 5 5 5 5",
+      "5 4 4 4 4 4 4 4 5",
+      "5 4 3 3 3 3 3 4 5",
+      "5 4 3 2 2 2 3 4 5",
+      "5 4 3 2 1 2 3 4 5",
+      "5 4 3 2 2 2 3 4 5",
+      "5 4 3 3 3 3 3 4 5",
+      "5 4 4 4 4 4 4 4 5",
+      "5 5 5 5 5 5 5 5 5"
+    ],
+    "star_pattern": false
+  },
+  {
+    "id": "PYDSA-121",
+    "title": "Solid star square",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*****",
+      "*****",
+      "*****",
+      "*****",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-122",
+    "title": "Hollow star square",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*****",
+      "*   *",
+      "*   *",
+      "*   *",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-123",
+    "title": "Solid star rectangle",
+    "args": [
+      5,
+      9
+    ],
+    "lines": [
+      "*********",
+      "*********",
+      "*********",
+      "*********",
+      "*********"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-124",
+    "title": "Hollow star rectangle",
+    "args": [
+      5,
+      9
+    ],
+    "lines": [
+      "*********",
+      "*       *",
+      "*       *",
+      "*       *",
+      "*********"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-125",
+    "title": "Hollow growing left triangle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*",
+      "**",
+      "* *",
+      "*  *",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-126",
+    "title": "Hollow shrinking left triangle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*****",
+      "*  *",
+      "* *",
+      "**",
+      "*"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-127",
+    "title": "Hollow growing right triangle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   **",
+      "  * *",
+      " *  *",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-128",
+    "title": "Solid shrinking right triangle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*****",
+      " ****",
+      "  ***",
+      "   **",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-129",
+    "title": "Hollow shrinking right triangle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*****",
+      " *  *",
+      "  * *",
+      "   **",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-130",
+    "title": "Solid slanted rhombus",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *****",
+      "   *****",
+      "  *****",
+      " *****",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-131",
+    "title": "Hollow slanted rhombus",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *****",
+      "   *   *",
+      "  *   *",
+      " *   *",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-132",
+    "title": "Oppositely slanted rhombus",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*****",
+      " *****",
+      "  *****",
+      "   *****",
+      "    *****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-133",
+    "title": "Hollow star hourglass",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*********",
+      " *     *",
+      "  *   *",
+      "   * *",
+      "    *",
+      "   * *",
+      "  *   *",
+      " *     *",
+      "*********"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-134",
+    "title": "Plus sign",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "    *",
+      "    *",
+      "    *",
+      "*********",
+      "    *",
+      "    *",
+      "    *",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-135",
+    "title": "X sign",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*   *",
+      " * *",
+      "  *",
+      " * *",
+      "*   *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-136",
+    "title": "Descending diagonal",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*",
+      " *",
+      "  *",
+      "   *",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-137",
+    "title": "Ascending diagonal",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   *",
+      "  *",
+      " *",
+      "*"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-138",
+    "title": "Block letter Z",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*****",
+      "   *",
+      "  *",
+      " *",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-139",
+    "title": "Block letter N",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*   *",
+      "**  *",
+      "* * *",
+      "*  **",
+      "*   *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-140",
+    "title": "Block letter H",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*   *",
+      "*   *",
+      "*****",
+      "*   *",
+      "*   *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-141",
+    "title": "Block letter I",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*****",
+      "  *",
+      "  *",
+      "  *",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-142",
+    "title": "Block letter T",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*****",
+      "  *",
+      "  *",
+      "  *",
+      "  *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-143",
+    "title": "Block letter L",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*",
+      "*",
+      "*",
+      "*",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-144",
+    "title": "Block letter U",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*   *",
+      "*   *",
+      "*   *",
+      "*   *",
+      "*****"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-145",
+    "title": "Block letter V",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*       *",
+      " *     *",
+      "  *   *",
+      "   * *",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-146",
+    "title": "Open-bottom triangular roof",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   * *",
+      "  *   *",
+      " *     *",
+      "*       *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-147",
+    "title": "Block letter W",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*       *       *",
+      " *     * *     *",
+      "  *   *   *   *",
+      "   * *     * *",
+      "    *       *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-148",
+    "title": "Block letter M",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*       *",
+      "**     **",
+      "* *   * *",
+      "*  * *  *",
+      "*   *   *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-149",
+    "title": "Filled integer-grid circle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "     *",
+      "  *******",
+      " *********",
+      " *********",
+      " *********",
+      "***********",
+      " *********",
+      " *********",
+      " *********",
+      "  *******",
+      "     *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-150",
+    "title": "Boundary of an integer-grid circle",
+    "args": [
+      5
+    ],
+    "lines": [
+      "     *",
+      "  *** ***",
+      " *       *",
+      " *       *",
+      " *       *",
+      "*         *",
+      " *       *",
+      " *       *",
+      " *       *",
+      "  *** ***",
+      "     *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-151",
+    "title": "Solid left half diamond",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*",
+      "**",
+      "***",
+      "****",
+      "*****",
+      "****",
+      "***",
+      "**",
+      "*"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-152",
+    "title": "Hollow left half diamond",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*",
+      "**",
+      "* *",
+      "*  *",
+      "*   *",
+      "*  *",
+      "* *",
+      "**",
+      "*"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-153",
+    "title": "Solid right half diamond",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   **",
+      "  ***",
+      " ****",
+      "*****",
+      " ****",
+      "  ***",
+      "   **",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-154",
+    "title": "Hollow right half diamond",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   **",
+      "  * *",
+      " *  *",
+      "*   *",
+      " *  *",
+      "  * *",
+      "   **",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-155",
+    "title": "Right arrow outline",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "     *",
+      "      *",
+      "       *",
+      "*********",
+      "       *",
+      "      *",
+      "     *",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-156",
+    "title": "Left arrow outline",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   *",
+      "  *",
+      " *",
+      "*********",
+      " *",
+      "  *",
+      "   *",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-157",
+    "title": "Filled upward arrow",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "   ***",
+      "  *****",
+      " *******",
+      "*********",
+      "    *",
+      "    *",
+      "    *",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-158",
+    "title": "Filled downward arrow",
+    "args": [
+      5
+    ],
+    "lines": [
+      "    *",
+      "    *",
+      "    *",
+      "    *",
+      "*********",
+      " *******",
+      "  *****",
+      "   ***",
+      "    *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-159",
+    "title": "Star checkerboard",
+    "args": [
+      5
+    ],
+    "lines": [
+      "* * *",
+      " * *",
+      "* * *",
+      " * *",
+      "* * *"
+    ],
+    "star_pattern": true
+  },
+  {
+    "id": "PYDSA-160",
+    "title": "Eight-spoke star",
+    "args": [
+      5
+    ],
+    "lines": [
+      "*   *   *",
+      " *  *  *",
+      "  * * *",
+      "   ***",
+      "*********",
+      "   ***",
+      "  * * *",
+      " *  *  *",
+      "*   *   *"
+    ],
+    "star_pattern": true
+  }
+]

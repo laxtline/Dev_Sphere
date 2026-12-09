@@ -59,6 +59,14 @@ def deduplicate(root=ROOT):
                     if field=='sourceGroups':incoming=list(dict.fromkeys(incoming+list(filter(None,[p.get('sourceGroup')]))))
                     if field=='packIds':incoming=list(dict.fromkeys(incoming+list(filter(None,[p.get('packId')]))))
                     main[field]=list(dict.fromkeys(main.get(field,[])+incoming))
+                if p.get('platformSources'):
+                    sources=main.setdefault('platformSources',[])
+                    existing={source['url'].rstrip('/') for source in sources}
+                    for source in p['platformSources']:
+                        url=source['url'].rstrip('/')
+                        if url not in existing:
+                            sources.append(source)
+                            existing.add(url)
                 main.setdefault('aliasTitles',[])
                 main['aliasTitles']=list(dict.fromkeys(main['aliasTitles']+[p['title']]+p.get('aliasTitles',[])))
                 for company,values in p.get('companies',{}).items():

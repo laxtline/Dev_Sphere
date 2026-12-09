@@ -1,18 +1,11 @@
 {
-  "version": "1.4.0",
-  "entrypoints": {
-    "desktop": "OPEN_APP.cmd",
-    "website": "OPEN_WEBSITE.cmd",
-    "guide": "Start.pdf"
-  },
-  "visibleQuestionsAndTopics": 11748,
-  "canonicalQuestions": 11143,
-  "sourceFiles": 14652,
-  "installer": {
-    "asset": "Pratice-Code-Setup.exe"
-  },
-  "offlineWebsite": {
-    "asset": "Pratice-Code-Offline.zip"
-  },
-  "release": "https://github.com/laxtline/Dev_Spher/releases/tag/v1.4.0"
+  "desktopExe": "App/Pratice Code.exe",
+  "installer": "Installer/Pratice-Code-Setup.exe",
+  "guide": "Start.pdf",
+  "offlineWebsite": "Publish/Pratice-Code-Offline.zip",
+  "questions": 11184,
+  "resources": 14652,
+  "installerSha256": "1187d1072989a48d0335000dc329677c6cfd35b63c8253cbfba1fbb5288648ac",
+  "version": "1.4.1",
+  "offlineWebsiteSha256": "f35d7c0ef7fa6e73708827cc4ceb7adbb69bf93b885524e4a4ee1a7236d93967"
 }

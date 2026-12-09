@@ -1,0 +1,88 @@
+{
+  "pack": "Python + DSA portable practice pack",
+  "created_date": "2026-10-31",
+  "original_exercises": 160,
+  "star_pattern_exercises": 50,
+  "number_pattern_exercises": 5,
+  "reference_title_records": 955,
+  "all_reference_records": 997,
+  "reference_catalog_complete": false,
+  "tests": 489,
+  "reference_tests_passed": true,
+  "topic_counts": {
+    "01 Python basics": 10,
+    "02 Number algorithms": 10,
+    "03 Strings": 10,
+    "04 Lists and matrices": 10,
+    "05 Dictionaries and sets": 10,
+    "06 Python language practice": 10,
+    "07 Searching and sorting": 10,
+    "08 Stacks queues and linked lists": 10,
+    "09 Binary trees": 6,
+    "10 Graphs": 7,
+    "11 Dynamic programming": 7,
+    "12 Backtracking": 5,
+    "13 Pattern printing": 15,
+    "14 More star pattern families": 40
+  },
+  "source_coverage": [
+    {
+      "source": "GeeksforGeeks",
+      "question_title_records": 49,
+      "category_or_section_records": 6,
+      "supplied_index_records": 1,
+      "catalog_complete": false,
+      "content": "Titles and URLs only; no third-party question bodies",
+      "note": "49 question links from the supplied Python index; linked category pages were not exhaustively crawled."
+    },
+    {
+      "source": "GeeksforGeeks Patterns",
+      "question_title_records": 0,
+      "category_or_section_records": 2,
+      "supplied_index_records": 1,
+      "catalog_complete": false,
+      "content": "Titles and URLs only; no third-party question bodies",
+      "note": "Two section links from the supplied article. Original star exercises are provided separately."
+    },
+    {
+      "source": "HackerRank",
+      "question_title_records": 115,
+      "category_or_section_records": 0,
+      "supplied_index_records": 1,
+      "catalog_complete": true,
+      "content": "Titles and URLs only; no third-party question bodies",
+      "note": "All 115 public Python-domain challenge records reported by the API were captured."
+    },
+    {
+      "source": "LeetCode",
+      "question_title_records": 0,
+      "category_or_section_records": 0,
+      "supplied_index_records": 1,
+      "catalog_complete": false,
+      "content": "Titles and URLs only; no third-party question bodies",
+      "note": "HTTP 403 blocked the problemset and public sitemap. Only the supplied index URL is included; zero LeetCode questions were captured."
+    },
+    {
+      "source": "PYnative",
+      "question_title_records": 791,
+      "category_or_section_records": 29,
+      "supplied_index_records": 1,
+      "catalog_complete": false,
+      "content": "Titles and URLs only; no third-party question bodies",
+      "note": "791 exercise headings across 29 Python exercise pages; heading capture is not a claim that every task on each page was indexed."
+    }
+  ],
+  "entrypoint": "START_HERE.html",
+  "original_license": "CC0-1.0",
+  "third_party_statements_included": false,
+  "python_requirement": "3.10+",
+  "external_python_dependencies": [],
+  "updated_date": "2026-11-01",
+  "supplied_pdf_questions": 244,
+  "supplied_pdf_coding": 181,
+  "supplied_pdf_theory": 63,
+  "combined_question_records": 404,
+  "supplied_pdf_pages": 65,
+  "supplied_pdf_answers_independently_tested": false,
+  "supplied_pdf_source": "supplied_pdf/Python_Placement_Questions_Suryakanta.pdf"
+}

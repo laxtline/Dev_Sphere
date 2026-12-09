@@ -6,7 +6,7 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const nam
 self.addEventListener('message',event=>{if(event.data?.type==='CODELAB_APPLY_UPDATE')event.waitUntil((async()=>{const tabs=await self.clients.matchAll({type:'window',includeUncontrolled:true});if(tabs.filter(t=>t.url.startsWith(self.registration.scope)).length>1){event.ports[0]?.postMessage({ok:false,message:'Close other Pratice Code tabs before applying the update.'});return;}event.ports[0]?.postMessage({ok:true});await self.skipWaiting();})());});
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
- if(request.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope))return;
+ if(request.method!=='GET'||url.origin!==self.location.origin||!url.href.startsWith(self.registration.scope)||url.href.startsWith(new URL('downloads/',self.registration.scope).href))return;
  event.respondWith((async()=>{
    const cache=await caches.open(CACHE);
    try{const response=await fetch(request);if(response.ok&&!response.headers.get('content-range'))await cache.put(request,response.clone());return response;}

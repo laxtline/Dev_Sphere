@@ -11,7 +11,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Pratice Code Setup")]
 [assembly: AssemblyDescription("Self-contained offline study website installer")]
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
 [assembly: System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.7.2")]
 internal static class Setup {
     [STAThread] private static int Main(string[] args) {
@@ -50,7 +50,10 @@ internal static class Setup {
                 }
             }
         }
-        if(!File.Exists(Path.Combine(root,"Pratice Code.exe"))||!File.Exists(Path.Combine(root,"runtime","python.exe"))||!File.Exists(Path.Combine(root,"desktop-runtime","msedgewebview2.exe")))throw new IOException("Installation did not finish. Please try again.");
+        string[] required={"Pratice Code.exe","runtime\\python.exe","desktop-runtime\\msedgewebview2.exe",
+            "native-runtimes\\zig\\zig.exe","native-runtimes\\jdk\\bin\\java.exe","native-runtimes\\jdk\\bin\\javac.exe",
+            "web\\index.html","data\\catalog.json"};
+        foreach(string file in required)if(!File.Exists(Path.Combine(root,file)))throw new IOException("Installation is missing "+file+". Please try again with the complete setup file.");
         string engine=Path.Combine(root,"desktop-runtime");
         var permissions=Directory.GetAccessControl(engine);
         foreach(string sid in new[]{"S-1-15-2-1","S-1-15-2-2"})permissions.AddAccessRule(new FileSystemAccessRule(new SecurityIdentifier(sid),FileSystemRights.ReadAndExecute,InheritanceFlags.ContainerInherit|InheritanceFlags.ObjectInherit,PropagationFlags.None,AccessControlType.Allow));
@@ -76,7 +79,7 @@ internal sealed class SetupForm:Form {
         Text="Pratice Code Setup";ClientSize=new Size(610,395);FormBorderStyle=FormBorderStyle.FixedDialog;MaximizeBox=false;StartPosition=FormStartPosition.CenterScreen;BackColor=Color.FromArgb(24,29,47);ForeColor=Color.White;Font=new Font("Segoe UI",10);
         Controls.Add(new Label{Text="Pratice Code",Font=new Font("Segoe UI",24,FontStyle.Bold),ForeColor=Color.FromArgb(255,161,22),Location=new Point(28,22),Size=new Size(550,45)});
         Controls.Add(new Label{Text="Your complete offline desktop study app",Location=new Point(30,76),Size=new Size(550,26)});
-        Controls.Add(new Label{Text="Python, JavaScript, TypeScript and SQL work offline.\nOther compiler languages use internet or installed local tools.",ForeColor=Color.LightGray,Location=new Point(30,110),Size=new Size(550,48)});
+        Controls.Add(new Label{Text="Python, JavaScript, TypeScript, SQL, C, C++, Java and Zig are included. Other languages can use local runtimes already on this computer.",ForeColor=Color.LightGray,Location=new Point(30,110),Size=new Size(550,48)});
         Controls.Add(new Label{Text="Install folder",Location=new Point(30,174),Size=new Size(500,22)});
         folder=new TextBox{Text=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Programs","PraticeCode"),Location=new Point(30,199),Size=new Size(444,26)};Controls.Add(folder);
         browse=new Button{Text="Browse...",Location=new Point(482,197),Size=new Size(98,30)};browse.Click+=delegate{using(var dialog=new FolderBrowserDialog()){dialog.Description="Choose a dedicated folder for Pratice Code";dialog.SelectedPath=folder.Text;if(dialog.ShowDialog(this)==DialogResult.OK)folder.Text=dialog.SelectedPath;}};Controls.Add(browse);

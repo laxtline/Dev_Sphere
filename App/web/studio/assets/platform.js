@@ -2,8 +2,7 @@
 const RuntimeAssets={
   scripts:new Map(),
   base(kind){
-    if(location.protocol!=='file:'&&!window.CODELAB_STANDALONE)return new URL('vendor/runtimes/'+kind+'/',document.baseURI).href;
-    return {python:'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/',sql:'https://cdn.jsdelivr.net/npm/sql.js@1.14.0/dist/',monaco:'https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/'}[kind];
+    return new URL('vendor/runtimes/'+kind+'/',document.baseURI).href;
   },
   script(url){if(!this.scripts.has(url))this.scripts.set(url,new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=url;script.onload=resolve;script.onerror=()=>{this.scripts.delete(url);reject(new Error('Could not load runtime: '+url));};document.head.append(script);}));return this.scripts.get(url);},
   allFiles(){return [...new Set(['./',...CODELAB_RUNTIME.shell,...OfflineLibrary.catalog.files,...CODELAB_RUNTIME.files.map(f=>f.path)])];},

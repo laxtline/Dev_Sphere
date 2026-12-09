@@ -1,0 +1,60 @@
+{
+  "as_of": "2026-10-31",
+  "all_sites_complete": false,
+  "total_reference_records": 997,
+  "question_title_records": 955,
+  "sources": [
+    {
+      "source": "GeeksforGeeks",
+      "question_title_records": 49,
+      "category_or_section_records": 6,
+      "supplied_index_records": 1,
+      "catalog_complete": false,
+      "content": "Titles and URLs only; no third-party question bodies",
+      "note": "49 question links from the supplied Python index; linked category pages were not exhaustively crawled."
+    },
+    {
+      "source": "GeeksforGeeks Patterns",
+      "question_title_records": 0,
+      "category_or_section_records": 2,
+      "supplied_index_records": 1,
+      "catalog_complete": false,
+      "content": "Titles and URLs only; no third-party question bodies",
+      "note": "Two section links from the supplied article. Original star exercises are provided separately."
+    },
+    {
+      "source": "HackerRank",
+      "question_title_records": 115,
+      "category_or_section_records": 0,
+      "supplied_index_records": 1,
+      "catalog_complete": true,
+      "content": "Titles and URLs only; no third-party question bodies",
+      "note": "All 115 public Python-domain challenge records reported by the API were captured."
+    },
+    {
+      "source": "LeetCode",
+      "question_title_records": 0,
+      "category_or_section_records": 0,
+      "supplied_index_records": 1,
+      "catalog_complete": false,
+      "content": "Titles and URLs only; no third-party question bodies",
+      "note": "HTTP 403 blocked the problemset and public sitemap. Only the supplied index URL is included; zero LeetCode questions were captured."
+    },
+    {
+      "source": "PYnative",
+      "question_title_records": 791,
+      "category_or_section_records": 29,
+      "supplied_index_records": 1,
+      "catalog_complete": false,
+      "content": "Titles and URLs only; no third-party question bodies",
+      "note": "791 exercise headings across 29 Python exercise pages; heading capture is not a claim that every task on each page was indexed."
+    }
+  ],
+  "limitations": [
+    "No third-party problem statements, editorials, solutions or hidden tests are included.",
+    "This ZIP is not a complete copy of all questions from the five supplied websites.",
+    "Source titles and URLs are a reference index, not a licensed question bank for republication.",
+    "Records without a specific fragment link to their parent page; locate by the recorded heading.",
+    "Source availability, titles, difficulty and access requirements may change after the capture date."
+  ]
+}

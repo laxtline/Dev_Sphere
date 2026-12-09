@@ -1,0 +1,810 @@
+{
+  "questions": 160,
+  "tests_run": 489,
+  "failed_tests_or_loads": 0,
+  "mode": "reference_solutions",
+  "passed": true,
+  "question_results": [
+    {
+      "id": "PYDSA-001",
+      "title": "Receipt total",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-002",
+      "title": "Temperature label",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-003",
+      "title": "Age-based ticket",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-004",
+      "title": "Sum even integers in a range",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-005",
+      "title": "Countdown list",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-006",
+      "title": "Multiplication row",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-007",
+      "title": "Split elapsed seconds",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-008",
+      "title": "Running balances",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-009",
+      "title": "Gregorian leap year",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-010",
+      "title": "Checkerboard cell",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-011",
+      "title": "Decimal digit sum",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-012",
+      "title": "Reverse decimal digits",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-013",
+      "title": "Greatest common divisor",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-014",
+      "title": "Least common multiple",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-015",
+      "title": "Primality check",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-016",
+      "title": "Primes through a limit",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-017",
+      "title": "Iterative factorial",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-018",
+      "title": "Integer exponentiation",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-019",
+      "title": "Base conversion",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-020",
+      "title": "Prime factor list",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-021",
+      "title": "Reverse word order",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-022",
+      "title": "ASCII phrase palindrome",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-023",
+      "title": "Run length encoding",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-024",
+      "title": "Case-sensitive anagrams",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-025",
+      "title": "First unique character index",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-026",
+      "title": "Rotate text right",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-027",
+      "title": "Common prefix",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-028",
+      "title": "All overlapping matches",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-029",
+      "title": "ASCII Caesar shift",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-030",
+      "title": "Longest distinct-character window",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-031",
+      "title": "Keep first occurrences",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-032",
+      "title": "Second distinct largest",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-033",
+      "title": "Stable zero relocation",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-034",
+      "title": "Inclusive range totals",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-035",
+      "title": "Rectangular matrix transpose",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-036",
+      "title": "Clockwise matrix spiral",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-037",
+      "title": "Merge touching intervals",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-038",
+      "title": "Products excluding each position",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-039",
+      "title": "Maximum nonempty subarray sum",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-040",
+      "title": "Maximum in each fixed window",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-041",
+      "title": "Whitespace word counts",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-042",
+      "title": "Group keys by value",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-043",
+      "title": "Combine inventory counts",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-044",
+      "title": "Set operation report",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-045",
+      "title": "Pair with a target sum",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-046",
+      "title": "Group character-equivalent words",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-047",
+      "title": "Most frequent values",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-048",
+      "title": "Longest consecutive-value run",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-049",
+      "title": "Count subarrays with a target sum",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-050",
+      "title": "First value repeated during a scan",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-051",
+      "title": "Parse integer text safely",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-052",
+      "title": "Squares from a generator",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-053",
+      "title": "A closure accumulator",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-054",
+      "title": "Count decorated calls",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-055",
+      "title": "Account class exercise",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-056",
+      "title": "Read JSON order totals",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-057",
+      "title": "Read a CSV score column",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-058",
+      "title": "Calendar day difference",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-059",
+      "title": "Find signed ASCII integers",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-060",
+      "title": "Sort records with a key",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-061",
+      "title": "First position not below target",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-062",
+      "title": "First and last target positions",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-063",
+      "title": "Floor square root",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-064",
+      "title": "Search a rotated unique list",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-065",
+      "title": "Insertion sort",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-066",
+      "title": "Merge sort",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-067",
+      "title": "Three-way sign partition",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-068",
+      "title": "K-th smallest with a heap",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-069",
+      "title": "Closest sorted pair distance",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-070",
+      "title": "Smallest ordered shipping capacity",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-071",
+      "title": "Balanced bracket text",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-072",
+      "title": "Next strictly greater value",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-073",
+      "title": "Postfix integer calculation",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-074",
+      "title": "Queue using two stacks",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-075",
+      "title": "Round-robin work schedule",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-076",
+      "title": "Reverse a singly linked list",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-077",
+      "title": "Second middle node",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-078",
+      "title": "Remove an indexed linked node",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-079",
+      "title": "Find a linked-list cycle entry",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-080",
+      "title": "Least-recently-used cache",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-081",
+      "title": "Binary tree inorder",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-082",
+      "title": "Binary tree levels",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-083",
+      "title": "Height in nodes",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-084",
+      "title": "Height-balanced tree",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-085",
+      "title": "Strict binary search tree",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-086",
+      "title": "Root-to-leaf total",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-087",
+      "title": "Unweighted graph distances",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-088",
+      "title": "Undirected connected components",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-089",
+      "title": "Smallest available topological order",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-090",
+      "title": "Count four-neighbor islands",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-091",
+      "title": "Nonnegative directed shortest paths",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-092",
+      "title": "Two-color an undirected graph",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-093",
+      "title": "Minimum spanning tree cost",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-094",
+      "title": "Fibonacci with constant state",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-095",
+      "title": "One- or two-step staircase",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-096",
+      "title": "Fewest reusable coins",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-097",
+      "title": "Zero-one knapsack",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-098",
+      "title": "Longest common subsequence length",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-099",
+      "title": "Unit-cost edit distance",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-100",
+      "title": "Strictly increasing subsequence length",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-101",
+      "title": "All subsets of distinct integers",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-102",
+      "title": "Unique permutations",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-103",
+      "title": "Reusable combinations totaling a target",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-104",
+      "title": "Balanced parenthesis strings",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-105",
+      "title": "Count nonattacking queen boards",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-106",
+      "title": "Growing left triangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-107",
+      "title": "Shrinking left triangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-108",
+      "title": "Right-aligned growing triangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-109",
+      "title": "Centered solid pyramid",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-110",
+      "title": "Inverted centered pyramid",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-111",
+      "title": "Hollow centered pyramid",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-112",
+      "title": "Solid star diamond",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-113",
+      "title": "Hollow star diamond",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-114",
+      "title": "Number staircase",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-115",
+      "title": "Continuous number triangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-116",
+      "title": "Pascal coefficient rows",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-117",
+      "title": "Star butterfly",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-118",
+      "title": "Solid star hourglass",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-119",
+      "title": "Alternating binary triangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-120",
+      "title": "Concentric numbered square",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-121",
+      "title": "Solid star square",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-122",
+      "title": "Hollow star square",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-123",
+      "title": "Solid star rectangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-124",
+      "title": "Hollow star rectangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-125",
+      "title": "Hollow growing left triangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-126",
+      "title": "Hollow shrinking left triangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-127",
+      "title": "Hollow growing right triangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-128",
+      "title": "Solid shrinking right triangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-129",
+      "title": "Hollow shrinking right triangle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-130",
+      "title": "Solid slanted rhombus",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-131",
+      "title": "Hollow slanted rhombus",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-132",
+      "title": "Oppositely slanted rhombus",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-133",
+      "title": "Hollow star hourglass",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-134",
+      "title": "Plus sign",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-135",
+      "title": "X sign",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-136",
+      "title": "Descending diagonal",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-137",
+      "title": "Ascending diagonal",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-138",
+      "title": "Block letter Z",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-139",
+      "title": "Block letter N",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-140",
+      "title": "Block letter H",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-141",
+      "title": "Block letter I",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-142",
+      "title": "Block letter T",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-143",
+      "title": "Block letter L",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-144",
+      "title": "Block letter U",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-145",
+      "title": "Block letter V",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-146",
+      "title": "Open-bottom triangular roof",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-147",
+      "title": "Block letter W",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-148",
+      "title": "Block letter M",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-149",
+      "title": "Filled integer-grid circle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-150",
+      "title": "Boundary of an integer-grid circle",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-151",
+      "title": "Solid left half diamond",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-152",
+      "title": "Hollow left half diamond",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-153",
+      "title": "Solid right half diamond",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-154",
+      "title": "Hollow right half diamond",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-155",
+      "title": "Right arrow outline",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-156",
+      "title": "Left arrow outline",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-157",
+      "title": "Filled upward arrow",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-158",
+      "title": "Filled downward arrow",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-159",
+      "title": "Star checkerboard",
+      "passed": true
+    },
+    {
+      "id": "PYDSA-160",
+      "title": "Eight-spoke star",
+      "passed": true
+    }
+  ],
+  "failures": []
+}

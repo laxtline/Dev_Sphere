@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "method": "Node JavaScript VM with a minimal DOM fixture; checks behavior and generated markup, not a browser screenshot",
+  "checks": [
+    "Initial original count",
+    "Original pagination has 25 cards",
+    "Star tab has 50 exercises",
+    "Star previews expand",
+    "PDF tab has 244 exercises",
+    "PDF search selects final question",
+    "PDF answer and page link available",
+    "Source tab has 997 records",
+    "LeetCode contains only supplied index",
+    "Original progress count",
+    "Completion filtering",
+    "Empty search state"
+  ],
+  "browser_visual_review": false
+}

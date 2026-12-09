@@ -2,7 +2,8 @@
 import argparse, json, os, subprocess, sys, urllib.request, urllib.error
 from pathlib import Path
 
-REPO = 'laxtline/Dev_Spher'
+REPO = 'laxtline/Dev_Sphere'
+BUILD_REPORT = Path(__file__).resolve().parents[1] / 'Installer/windows-build.json'
 
 def credential():
     result = subprocess.run(['git', 'credential', 'fill'], input='protocol=https\nhost=github.com\n\n', text=True, capture_output=True,
@@ -39,7 +40,7 @@ def release_for(token,root,tag):
     raise RuntimeError('Release not found: '+tag)
 
 def main():
-    parser=argparse.ArgumentParser(); parser.add_argument('action', choices=['inspect','metadata','pages','status','release','upload','finalize']); parser.add_argument('--sha'); parser.add_argument('--file'); parser.add_argument('--tag',default='v1.4.0'); parser.add_argument('--draft',action='store_true'); args=parser.parse_args()
+    parser=argparse.ArgumentParser(); parser.add_argument('action', choices=['inspect','metadata','pages','status','release','upload','finalize']); parser.add_argument('--sha'); parser.add_argument('--file'); parser.add_argument('--tag',default='v'+json.loads(BUILD_REPORT.read_bytes())['version']); parser.add_argument('--draft',action='store_true'); args=parser.parse_args()
     token=credential(); root='/repos/'+REPO
     if args.action=='inspect':
         user=request(token,'/user'); repo=request(token,root)
@@ -48,7 +49,7 @@ def main():
         try: print(json.dumps({'pages':request(token,root+'/pages')}))
         except RuntimeError as e: print(str(e))
     elif args.action=='metadata':
-        repo=request(token,root,'PATCH',{'description':'Coding practice, courses, exams and a complete study library. Use the live website or download the offline Windows app.','homepage':'https://laxtline.github.io/Dev_Spher/'})
+        repo=request(token,root,'PATCH',{'description':'Coding practice, courses, exams and a complete study library. Use the live website or download the offline Windows app.','homepage':'https://laxtline.github.io/Dev_Sphere/'})
         request(token,root+'/topics','PUT',{'names':['coding-practice','python','javascript','placement-preparation','offline-first','windows-app','study-material','github-pages']})
         print(json.dumps({k:repo.get(k) for k in ('html_url','homepage','description')}))
     elif args.action=='pages':

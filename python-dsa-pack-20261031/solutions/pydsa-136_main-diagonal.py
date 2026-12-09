@@ -1,0 +1,7 @@
+# PYDSA-136 — Descending diagonal
+# CC0-1.0: original study-pack exercise
+def solve(n):
+    if n == 0: return []
+    width = n
+    height = n
+    return [''.join('*' if (r==c) else ' ' for c in range(width)).rstrip() for r in range(height)]

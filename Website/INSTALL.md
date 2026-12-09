@@ -17,7 +17,7 @@ For a portable Windows copy, extract **Pratice-Code-Windows-Portable.zip** and o
 
 The installer checks the folder and opens the site; it does not download software or change system settings. `python install.py --check` runs the check without opening a browser. `python launch.py --stop` stops the app.
 
-Included offline: courses, notes, quizzes, interviews, mock sessions, the question/reference library, PDF books, Monaco editing, Python, JavaScript, SQLite and HTML/CSS/JavaScript previews. Optional C/C++ and Java execution needs an installed local compiler/JDK; those languages never fall back to a cloud compiler in this edition. Their reference code remains readable without a compiler. External source links open online only when you choose them.
+Included offline: courses, notes, quizzes, interviews, mock sessions, the question/reference library, PDF books, Monaco editing, Python, JavaScript, SQLite and HTML/CSS/JavaScript previews. The Windows x64 local folder includes C/C++ and Java toolchains. On other systems, those languages use a matching compiler or JDK already on the computer. Their reference code remains readable without a compiler. External source links open online only when you choose them.
 
 Progress is private to your browser and local folder. Use **Progress → Back up all progress** before moving to another computer, and restore the JSON there. Downloaded application ZIPs intentionally omit personal notes, answers and progress.
 
