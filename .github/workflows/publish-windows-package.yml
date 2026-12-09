@@ -21,7 +21,7 @@ jobs:
   package:
     runs-on: ubuntu-latest
     env:
-      RELEASE_TAG: ${?{ inputs.tag }}
+      RELEASE_TAG: ${{ inputs.tag }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v4
@@ -30,7 +30,7 @@ jobs:
           java-version: '17'
       - name: Verify installer from the matching release
         env:
-          GH_TOKEN: ${?{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           version=$(sed -n 's/^[[:space:]]*<version>\([^<]*\)<\/version>.*$/\1/p' packages/pom.xml)
           test "$RELEASE_TAG" = "v$version"
@@ -40,7 +40,7 @@ jobs:
           sha256sum --check --strict installer.sha256
       - name: Publish installer to GitHub Packages
         env:
-          GITHUB_TOKEN: ${?{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >-
           mvn --batch-mode --no-transfer-progress
           org.apache.maven.plugins:maven-deploy-plugin:3.2.0:deploy-file
@@ -52,7 +52,7 @@ jobs:
           -DretryFailedDeploymentCount=2
       - name: Verify the published package
         env:
-          GITHUB_TOKEN: ${?{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           version=${RELEASE_TAG#v}
           path="com/github/laxtline/dev-spher-windows/$version/dev-spher-windows-$version.exe"
